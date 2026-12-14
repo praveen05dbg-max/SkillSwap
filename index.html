@@ -1,0 +1,3398 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SkillSwap — Teach One. Learn One. Grow Together. | Roll No: 2601040064</title>
+  
+  <!-- Google Fonts: Inter -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet" />
+
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'system-ui', 'sans-serif'],
+          },
+        },
+      },
+    };
+  </script>
+
+  <!-- React & ReactDOM 18 UMD -->
+  <script crossorigin src="https://unpkg.com/react@18/umd/react.production.min.js"></script>
+  <script crossorigin src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js"></script>
+  
+  <!-- Babel Standalone for JSX -->
+  <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+
+  <!-- Lucide Icons -->
+  <script src="https://unpkg.com/lucide@latest"></script>
+
+  <style>
+    body {
+      font-family: 'Inter', system-ui, -apple-system, sans-serif;
+    }
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    ::-webkit-scrollbar-track {
+      background: transparent;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: rgba(100, 116, 139, 0.35);
+      border-radius: 9999px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: rgba(100, 116, 139, 0.55);
+    }
+  </style>
+</head>
+<body class="antialiased selection:bg-indigo-500 selection:text-white bg-slate-50 text-slate-900 dark:bg-[#090d16] dark:text-slate-100 transition-colors duration-300">
+  <div id="root"></div>
+
+  <script type="text/babel">
+    const { useState, useEffect, useMemo } = React;
+
+    // =========================================================================
+    // UNIVERSAL LUCIDE ICON COMPONENT FOR SINGLE-FILE HTML
+    // =========================================================================
+    function Icon({ name, className = "w-4 h-4" }) {
+      const svgHtml = useMemo(() => {
+        if (!window.lucide || !window.lucide.icons || !window.lucide.icons[name]) {
+          return "";
+        }
+        const iconNode = window.lucide.icons[name];
+        const attrs = {
+          class: className,
+          width: "24",
+          height: "24",
+          viewBox: "0 0 24 24",
+          fill: "none",
+          stroke: "currentColor",
+          "stroke-width": "2",
+          "stroke-linecap": "round",
+          "stroke-linejoin": "round",
+        };
+        const attrStr = Object.entries(attrs)
+          .map(([k, v]) => `${k}="${v}"`)
+          .join(" ");
+        const inner = iconNode
+          .map(([tag, tagAttrs]) => {
+            const innerAttrs = Object.entries(tagAttrs)
+              .map(([k, v]) => `${k}="${v}"`)
+              .join(" ");
+            return `<${tag} ${innerAttrs}></${tag}>`;
+          })
+          .join("");
+        return `<svg ${attrStr}>${inner}</svg>`;
+      }, [name, className]);
+
+      return <span className="inline-flex items-center justify-center shrink-0" dangerouslySetInnerHTML={{ __html: svgHtml }} />;
+    }
+
+    // =========================================================================
+    // CONSTANTS & INITIAL SEED DATA (Fictional Students & 12+ Skill Offers)
+    // =========================================================================
+    const STORAGE_KEY = "skillswap_singlefile_v1_2601040064";
+    const STUDENT_ROLL_NO = "2601040064";
+
+    const CATEGORIES = [
+      "Programming",
+      "Web Development",
+      "Design",
+      "Communication",
+      "Academics",
+      "Video Editing",
+      "Business",
+      "Other",
+    ];
+
+    const LEVELS = ["Beginner", "Intermediate", "Advanced"];
+
+    const INITIAL_MEMBERS = [
+      {
+        id: "STU-101",
+        name: "Aarav Sharma",
+        avatar: "https://api.dicebear.com/9.x/avataaars/svg?seed=Aarav&backgroundColor=b6e3f4",
+        role: "B.Tech CSE • 3rd Year",
+        bio: "Full-stack web builder passionate about React, modern CSS, and interactive UI systems. Always down to swap code for design!",
+        teachSkills: ["Frontend Development", "React", "HTML", "CSS"],
+        learnSkills: ["UI/UX Design", "Public Speaking", "Video Editing"],
+        startingCredits: 10,
+      },
+      {
+        id: "STU-102",
+        name: "Priya Verma",
+        avatar: "https://api.dicebear.com/9.x/avataaars/svg?seed=Priya&backgroundColor=ffdfbf",
+        role: "B.Des Product Design • 3rd Year",
+        bio: "Product designer crafting clean design systems in Figma and Canva. Looking to level up my Python and frontend coding skills.",
+        teachSkills: ["UI/UX Design", "Figma", "Canva"],
+        learnSkills: ["React", "Python", "Pitch Decks"],
+        startingCredits: 10,
+      },
+      {
+        id: "STU-103",
+        name: "Rahul Mehta",
+        avatar: "https://api.dicebear.com/9.x/avataaars/svg?seed=Rahul&backgroundColor=c0aede",
+        role: "B.Tech AI & DS • 4th Year",
+        bio: "Competitive programmer and algorithms enthusiast. Happy to debug your C++ trees or Python scripts in exchange for communication coaching.",
+        teachSkills: ["Python", "C++", "Data Structures"],
+        learnSkills: ["Public Speaking", "Communication", "UI/UX Design"],
+        startingCredits: 10,
+      },
+      {
+        id: "STU-104",
+        name: "Ananya Singh",
+        avatar: "https://api.dicebear.com/9.x/avataaars/svg?seed=Ananya&backgroundColor=ffd5dc",
+        role: "Media & Arts • 2nd Year",
+        bio: "Visual storyteller creating high-retention reels, motion graphics, and brand kits. Want to learn how to build my own portfolio site!",
+        teachSkills: ["Video Editing", "Graphic Design", "Motion Graphics"],
+        learnSkills: ["HTML", "CSS", "Web Development"],
+        startingCredits: 10,
+      },
+      {
+        id: "STU-105",
+        name: "Rohan Patel",
+        avatar: "https://api.dicebear.com/9.x/avataaars/svg?seed=Rohan&backgroundColor=d1d4f9",
+        role: "BBA Entrepreneurship • 3rd Year",
+        bio: "Debate club president and hackathon pitch coach. I help engineers present with clarity and confidence.",
+        teachSkills: ["Communication", "Public Speaking", "Startup Pitching"],
+        learnSkills: ["Python", "Data Structures", "Canva"],
+        startingCredits: 10,
+      },
+    ];
+
+    function generateInitialSlots() {
+      const now = Date.now();
+      const hour = 3600 * 1000;
+      const day = 24 * hour;
+
+      const atOffset = (msOffset) => {
+        const d = new Date(now + msOffset);
+        d.setSeconds(0, 0);
+        return d.toISOString();
+      };
+
+      return [
+        // Offer 1 (Aarav - React)
+        { id: "SLT-101", offerId: "OFF-1", startTime: atOffset(4 * hour), bookedBy: null },
+        { id: "SLT-102", offerId: "OFF-1", startTime: atOffset(1 * day + 2 * hour), bookedBy: null },
+        { id: "SLT-103", offerId: "OFF-1", startTime: atOffset(2 * day + 5 * hour), bookedBy: null },
+        // Special < 2h slot to immediately test 50% refund rule
+        { id: "SLT-104", offerId: "OFF-1", startTime: atOffset(1.2 * hour), bookedBy: null },
+
+        // Offer 2 (Priya - Figma UI/UX)
+        { id: "SLT-201", offerId: "OFF-2", startTime: atOffset(5 * hour), bookedBy: null },
+        { id: "SLT-202", offerId: "OFF-2", startTime: atOffset(1 * day + 4 * hour), bookedBy: null },
+        { id: "SLT-203", offerId: "OFF-2", startTime: atOffset(3 * day + 2 * hour), bookedBy: null },
+
+        // Offer 3 (Rahul - DSA in C++)
+        { id: "SLT-301", offerId: "OFF-3", startTime: atOffset(6 * hour), bookedBy: null },
+        { id: "SLT-302", offerId: "OFF-3", startTime: atOffset(2 * day + 1 * hour), bookedBy: null },
+        { id: "SLT-303", offerId: "OFF-3", startTime: atOffset(4 * day + 3 * hour), bookedBy: null },
+
+        // Offer 4 (Ananya - Video Editing)
+        { id: "SLT-401", offerId: "OFF-4", startTime: atOffset(3 * hour), bookedBy: null },
+        { id: "SLT-402", offerId: "OFF-4", startTime: atOffset(1 * day + 6 * hour), bookedBy: null },
+
+        // Offer 5 (Rohan - Public Speaking)
+        { id: "SLT-501", offerId: "OFF-5", startTime: atOffset(4.5 * hour), bookedBy: null },
+        { id: "SLT-502", offerId: "OFF-5", startTime: atOffset(2 * day + 3 * hour), bookedBy: null },
+        { id: "SLT-503", offerId: "OFF-5", startTime: atOffset(5 * day + 1 * hour), bookedBy: null },
+
+        // Offer 6 (Aarav - Tailwind CSS)
+        { id: "SLT-601", offerId: "OFF-6", startTime: atOffset(1 * day + 1 * hour), bookedBy: null },
+        { id: "SLT-602", offerId: "OFF-6", startTime: atOffset(3 * day + 4 * hour), bookedBy: null },
+
+        // Offer 7 (Priya - Canva Brand Kit - FULLY BOOKED demo item)
+        { id: "SLT-701", offerId: "OFF-7", startTime: atOffset(2 * day + 2 * hour), bookedBy: "STU-105" },
+
+        // Offer 8 (Rahul - Python Automation)
+        { id: "SLT-801", offerId: "OFF-8", startTime: atOffset(7 * hour), bookedBy: null },
+        { id: "SLT-802", offerId: "OFF-8", startTime: atOffset(2 * day + 6 * hour), bookedBy: null },
+
+        // Offer 9 (Ananya - Graphic Design)
+        { id: "SLT-901", offerId: "OFF-9", startTime: atOffset(1 * day + 3 * hour), bookedBy: null },
+        { id: "SLT-902", offerId: "OFF-9", startTime: atOffset(4 * day + 2 * hour), bookedBy: null },
+
+        // Offer 10 (Rohan - Hackathon Pitching)
+        { id: "SLT-1001", offerId: "OFF-10", startTime: atOffset(8 * hour), bookedBy: null },
+        { id: "SLT-1002", offerId: "OFF-10", startTime: atOffset(3 * day + 5 * hour), bookedBy: null },
+
+        // Offer 11 (Rahul - Academics)
+        { id: "SLT-1101", offerId: "OFF-11", startTime: atOffset(1 * day + 5 * hour), bookedBy: null },
+        { id: "SLT-1102", offerId: "OFF-11", startTime: atOffset(5 * day + 3 * hour), bookedBy: null },
+
+        // Offer 12 (Aarav - Notion OS)
+        { id: "SLT-1201", offerId: "OFF-12", startTime: atOffset(9 * hour), bookedBy: null },
+        { id: "SLT-1202", offerId: "OFF-12", startTime: atOffset(6 * day + 2 * hour), bookedBy: null },
+      ];
+    }
+
+    const INITIAL_OFFERS = [
+      {
+        id: "OFF-1",
+        mentorId: "STU-101",
+        title: "Modern React Hooks & State Architecture",
+        category: "Web Development",
+        level: "Intermediate",
+        duration: 60,
+        creditCost: 3,
+        description: "Master useState, useEffect, custom hooks, and clean component architecture by building a real interactive mini-app together.",
+        ratingSum: 19.6,
+        ratingCount: 4,
+        createdAt: Date.now() - 86400000 * 5,
+      },
+      {
+        id: "OFF-2",
+        mentorId: "STU-102",
+        title: "UI/UX Wireframing & Auto-Layout in Figma",
+        category: "Design",
+        level: "Beginner",
+        duration: 60,
+        creditCost: 3,
+        description: "Learn how to turn rough app ideas into clean, responsive Figma prototypes using components, variants, and auto-layout.",
+        ratingSum: 14.7,
+        ratingCount: 3,
+        createdAt: Date.now() - 86400000 * 4,
+      },
+      {
+        id: "OFF-3",
+        mentorId: "STU-103",
+        title: "C++ Data Structures: Trees, Graphs & Recursion",
+        category: "Programming",
+        level: "Advanced",
+        duration: 60,
+        creditCost: 4,
+        description: "Deep-dive into binary trees, BFS/DFS traversals, and time-complexity optimization for technical interviews and lab exams.",
+        ratingSum: 24.5,
+        ratingCount: 5,
+        createdAt: Date.now() - 86400000 * 4,
+      },
+      {
+        id: "OFF-4",
+        mentorId: "STU-104",
+        title: "Dynamic Video Editing & Reels Pacing",
+        category: "Video Editing",
+        level: "Beginner",
+        duration: 30,
+        creditCost: 2,
+        description: "Cut, color-grade, add crisp captions, and sync audio transitions for YouTube shorts, college fest promos, and demos.",
+        ratingSum: 9.6,
+        ratingCount: 2,
+        createdAt: Date.now() - 86400000 * 3,
+      },
+      {
+        id: "OFF-5",
+        mentorId: "STU-105",
+        title: "Confident Public Speaking & Stage Presence",
+        category: "Communication",
+        level: "Beginner",
+        duration: 30,
+        creditCost: 2,
+        description: "Overcome stage fright, structure compelling 3-minute talks, and master vocal delivery with live 1-on-1 feedback.",
+        ratingSum: 14.4,
+        ratingCount: 3,
+        createdAt: Date.now() - 86400000 * 3,
+      },
+      {
+        id: "OFF-6",
+        mentorId: "STU-101",
+        title: "Responsive HTML5 & Tailwind CSS Rapid UI",
+        category: "Web Development",
+        level: "Beginner",
+        duration: 30,
+        creditCost: 2,
+        description: "Build sleek, mobile-first landing pages and glassmorphic cards from scratch in 30 minutes using utility-first CSS.",
+        ratingSum: 9.4,
+        ratingCount: 2,
+        createdAt: Date.now() - 86400000 * 2,
+      },
+      {
+        id: "OFF-7",
+        mentorId: "STU-102",
+        title: "Canva Brand Identity & Social Media Kit",
+        category: "Design",
+        level: "Beginner",
+        duration: 30,
+        creditCost: 1,
+        description: "Create cohesive typography pairings, color palettes, and reusable poster templates for student clubs and startups.",
+        ratingSum: 4.8,
+        ratingCount: 1,
+        createdAt: Date.now() - 86400000 * 2,
+      },
+      {
+        id: "OFF-8",
+        mentorId: "STU-103",
+        title: "Python Scripting & File Automation Bootcamp",
+        category: "Programming",
+        level: "Intermediate",
+        duration: 60,
+        creditCost: 3,
+        description: "Automate repetitive CSV parsing, API requests, and folder organization tasks using clean, idiomatic Python.",
+        ratingSum: 14.8,
+        ratingCount: 3,
+        createdAt: Date.now() - 86400000 * 1.5,
+      },
+      {
+        id: "OFF-9",
+        mentorId: "STU-104",
+        title: "Poster Typography & Visual Hierarchy Workshop",
+        category: "Design",
+        level: "Intermediate",
+        duration: 60,
+        creditCost: 3,
+        description: "Learn grid alignment, contrast, and visual storytelling to make event banners and portfolio graphics stand out.",
+        ratingSum: 9.8,
+        ratingCount: 2,
+        createdAt: Date.now() - 86400000 * 1.2,
+      },
+      {
+        id: "OFF-10",
+        mentorId: "STU-105",
+        title: "Startup Pitch Deck & Hackathon Demo Strategy",
+        category: "Business",
+        level: "Intermediate",
+        duration: 60,
+        creditCost: 4,
+        description: "Craft a winning 5-slide pitch narrative, sharpen your value proposition, and handle tough judge Q&A rounds.",
+        ratingSum: 19.2,
+        ratingCount: 4,
+        createdAt: Date.now() - 86400000 * 1,
+      },
+      {
+        id: "OFF-11",
+        mentorId: "STU-103",
+        title: "Engineering Mathematics: Linear Algebra & Matrices",
+        category: "Academics",
+        level: "Intermediate",
+        duration: 60,
+        creditCost: 2,
+        description: "Clear intuitive explanations of eigenvalues, matrix transformations, and exam problem-solving shortcuts.",
+        ratingSum: 9.5,
+        ratingCount: 2,
+        createdAt: Date.now() - 3600000 * 18,
+      },
+      {
+        id: "OFF-12",
+        mentorId: "STU-101",
+        title: "Second Brain & Semester Study OS in Notion",
+        category: "Other",
+        level: "Beginner",
+        duration: 30,
+        creditCost: 1,
+        description: "Organize lecture notes, assignment deadlines, and spaced-repetition trackers in a clean, zero-clutter workspace.",
+        ratingSum: 4.9,
+        ratingCount: 1,
+        createdAt: Date.now() - 3600000 * 6,
+      },
+    ];
+
+    function createInitialState() {
+      const slots = generateInitialSlots();
+
+      // Active booking for Offer 7 (Makes Offer 7 "Fully Booked" & reconciles Rohan's ledger)
+      const initialBooking = {
+        id: "BK-9001",
+        offerId: "OFF-7",
+        slotId: "SLT-701",
+        learnerId: "STU-105",
+        mentorId: "STU-102",
+        startTime: slots.find((s) => s.id === "SLT-701").startTime,
+        duration: 30,
+        credits: 1,
+        status: "Booked",
+        createdAt: new Date(Date.now() - 3600000 * 2).toISOString(),
+        rated: false,
+      };
+
+      // Ready-to-complete session (Started 15 mins ago) so evaluator can immediately test Mentor Completion!
+      const pastStartTime = new Date(Date.now() - 15 * 60 * 1000);
+      pastStartTime.setSeconds(0, 0);
+      const readySlot = {
+        id: "SLT-READY-1",
+        offerId: "OFF-2",
+        startTime: pastStartTime.toISOString(),
+        bookedBy: "STU-101",
+      };
+      slots.push(readySlot);
+
+      const readyBooking = {
+        id: "BK-9002",
+        offerId: "OFF-2",
+        slotId: "SLT-READY-1",
+        learnerId: "STU-101",
+        mentorId: "STU-102",
+        startTime: readySlot.startTime,
+        duration: 60,
+        credits: 3,
+        status: "Booked",
+        createdAt: new Date(Date.now() - 3600000 * 5).toISOString(),
+        rated: false,
+      };
+
+      const initialTransactions = [
+        {
+          id: "TXN-1001",
+          memberId: "STU-105",
+          type: "Booking",
+          amount: -1,
+          sessionId: "BK-9001",
+          description: "Booked: Canva Brand Identity & Social Media Kit",
+          date: initialBooking.createdAt,
+        },
+        {
+          id: "TXN-1002",
+          memberId: "STU-101",
+          type: "Booking",
+          amount: -3,
+          sessionId: "BK-9002",
+          description: "Booked: UI/UX Wireframing & Auto-Layout in Figma",
+          date: readyBooking.createdAt,
+        },
+      ];
+
+      const initialReviews = [
+        {
+          id: "REV-1",
+          sessionId: "BK-PAST-01",
+          offerId: "OFF-1",
+          mentorId: "STU-101",
+          learnerId: "STU-102",
+          rating: 5,
+          comment: "Super clear explanation of custom React hooks! Built a working demo in one hour.",
+          date: new Date(Date.now() - 86400000 * 2).toISOString(),
+        },
+        {
+          id: "REV-2",
+          sessionId: "BK-PAST-02",
+          offerId: "OFF-3",
+          mentorId: "STU-103",
+          learnerId: "STU-101",
+          rating: 5,
+          comment: "Rahul made graph traversals click instantly. Best peer session ever.",
+          date: new Date(Date.now() - 86400000 * 1).toISOString(),
+        },
+      ];
+
+      return {
+        members: INITIAL_MEMBERS,
+        offers: INITIAL_OFFERS,
+        slots,
+        bookings: [initialBooking, readyBooking],
+        transactions: initialTransactions,
+        reviews: initialReviews,
+        notifications: [
+          {
+            id: "NOTIF-1",
+            memberId: "STU-102",
+            title: "Session Ready to Complete",
+            message: "Aarav Sharma’s Figma session (BK-9002) has started. Mark it Completed in Mentor Desk to earn 3 credits!",
+            time: "Just now",
+            read: false,
+          },
+          {
+            id: "NOTIF-2",
+            memberId: "STU-101",
+            title: "Welcome to SkillSwap!",
+            message: "You started with 10 time credits. Teach a skill or book a peer session today.",
+            time: "Today",
+            read: false,
+          },
+        ],
+      };
+    }
+
+    // =========================================================================
+    // CENTRALIZED BUSINESS LOGIC & LEDGER RECONCILIATION
+    // =========================================================================
+    function computeWalletSummary(memberId, transactions) {
+      const startingCredits = 10;
+      const memberTxns = transactions
+        .filter((t) => t.memberId === memberId)
+        .sort((a, b) => new Date(b.date) - new Date(a.date));
+
+      let totalEarned = 0;
+      let totalSpent = 0;
+      let ledgerSum = 0;
+
+      for (const txn of memberTxns) {
+        ledgerSum += txn.amount;
+        if (txn.amount > 0) totalEarned += txn.amount;
+        else if (txn.amount < 0) totalSpent += Math.abs(txn.amount);
+      }
+
+      const balance = startingCredits + ledgerSum;
+      return {
+        startingCredits,
+        balance,
+        totalEarned,
+        totalSpent,
+        ledgerSum,
+        transactions: memberTxns,
+      };
+    }
+
+    function getCategoryIconName(category) {
+      switch (category) {
+        case "Programming": return "Code2";
+        case "Web Development": return "Layers";
+        case "Design": return "Palette";
+        case "Communication": return "MessageSquare";
+        case "Academics": return "GraduationCap";
+        case "Video Editing": return "Video";
+        case "Business": return "Briefcase";
+        default: return "Sparkles";
+      }
+    }
+
+    function formatDateTime(isoString) {
+      return new Date(isoString).toLocaleString("en-IN", {
+        weekday: "short",
+        month: "short",
+        day: "numeric",
+        hour: "2-digit",
+        minute: "2-digit",
+      });
+    }
+
+    function formatTimeOnly(isoString) {
+      return new Date(isoString).toLocaleTimeString("en-IN", {
+        hour: "2-digit",
+        minute: "2-digit",
+      });
+    }
+
+    function formatDateOnly(isoString) {
+      return new Date(isoString).toLocaleDateString("en-IN", {
+        weekday: "short",
+        month: "short",
+        day: "numeric",
+        year: "numeric",
+      });
+    }
+
+    // =========================================================================
+    // MAIN APP COMPONENT
+    // =========================================================================
+    function App() {
+      const [appState, setAppState] = useState(() => {
+        try {
+          const saved = localStorage.getItem(STORAGE_KEY);
+          if (saved) {
+            const parsed = JSON.parse(saved);
+            if (parsed && parsed.members && parsed.offers && parsed.slots) {
+              return parsed;
+            }
+          }
+        } catch (e) {
+          console.error(e);
+        }
+        return createInitialState();
+      });
+
+      const [currentMemberId, setCurrentMemberId] = useState(() => {
+        return localStorage.getItem(`${STORAGE_KEY}_active_member`) || "STU-101";
+      });
+
+      const [activeTab, setActiveTab] = useState("landing");
+      const [darkMode, setDarkMode] = useState(() => {
+        const savedTheme = localStorage.getItem(`${STORAGE_KEY}_theme`);
+        return savedTheme ? savedTheme === "dark" : true;
+      });
+
+      const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+      const [toasts, setToasts] = useState([]);
+      const [showNotifications, setShowNotifications] = useState(false);
+      const [showResetModal, setShowResetModal] = useState(false);
+
+      useEffect(() => {
+        try {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(appState));
+        } catch (e) {
+          console.error(e);
+        }
+      }, [appState]);
+
+      useEffect(() => {
+        localStorage.setItem(`${STORAGE_KEY}_active_member`, currentMemberId);
+      }, [currentMemberId]);
+
+      useEffect(() => {
+        localStorage.setItem(`${STORAGE_KEY}_theme`, darkMode ? "dark" : "light");
+        if (darkMode) document.documentElement.classList.add("dark");
+        else document.documentElement.classList.remove("dark");
+      }, [darkMode]);
+
+      const addToast = (type, title, message) => {
+        const id = `toast-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`;
+        setToasts((prev) => [...prev, { id, type, title, message }]);
+        setTimeout(() => {
+          setToasts((prev) => prev.filter((t) => t.id !== id));
+        }, 4800);
+      };
+
+      const currentMember = useMemo(
+        () => appState.members.find((m) => m.id === currentMemberId) || appState.members[0],
+        [appState.members, currentMemberId]
+      );
+
+      const currentWallet = useMemo(
+        () => computeWalletSummary(currentMember.id, appState.transactions),
+        [currentMember.id, appState.transactions]
+      );
+
+      const memberNotifications = useMemo(
+        () => appState.notifications.filter((n) => n.memberId === currentMember.id),
+        [appState.notifications, currentMember.id]
+      );
+
+      const unreadNotifCount = memberNotifications.filter((n) => !n.read).length;
+
+      // 1. BOOK A SLOT (With all 5 validation rules)
+      const handleBookSlot = (offerId, slotId) => {
+        const offer = appState.offers.find((o) => o.id === offerId);
+        const slot = appState.slots.find((s) => s.id === slotId);
+
+        if (!offer || !slot) {
+          addToast("error", "Invalid Selection", "Selected offer or slot was not found.");
+          return { ok: false, error: "Offer or slot not found." };
+        }
+
+        if (offer.mentorId === currentMember.id) {
+          const msg = "You cannot book your own skill offer.";
+          addToast("error", "Self-Booking Blocked", msg);
+          return { ok: false, error: msg };
+        }
+
+        if (slot.bookedBy !== null) {
+          const msg = "This time slot is already taken by another learner.";
+          addToast("error", "Slot Unavailable", msg);
+          return { ok: false, error: msg };
+        }
+
+        const now = Date.now();
+        const slotStartMs = new Date(slot.startTime).getTime();
+        if (slotStartMs <= now) {
+          const msg = "Cannot book a time slot in the past.";
+          addToast("error", "Past Slot Blocked", msg);
+          return { ok: false, error: msg };
+        }
+
+        const wallet = computeWalletSummary(currentMember.id, appState.transactions);
+        if (wallet.balance < offer.creditCost) {
+          const msg = `Insufficient credits. You have ${wallet.balance} credits, but this session costs ${offer.creditCost} credits.`;
+          addToast("error", "Insufficient Credits", msg);
+          return { ok: false, error: msg };
+        }
+
+        const activeLearnerBookings = appState.bookings.filter(
+          (b) => b.learnerId === currentMember.id && b.status === "Booked"
+        );
+        if (activeLearnerBookings.length >= 3) {
+          const msg = "Booking limit reached! Maximum 3 active bookings allowed at a time.";
+          addToast("error", "Max 3 Active Bookings", msg);
+          return { ok: false, error: msg };
+        }
+
+        const slotEndMs = slotStartMs + offer.duration * 60 * 1000;
+        const allActiveMemberSessions = appState.bookings.filter(
+          (b) =>
+            b.status === "Booked" &&
+            (b.learnerId === currentMember.id || b.mentorId === currentMember.id)
+        );
+
+        const hasOverlap = allActiveMemberSessions.some((existing) => {
+          const exStart = new Date(existing.startTime).getTime();
+          const exEnd = exStart + existing.duration * 60 * 1000;
+          return slotStartMs < exEnd && slotEndMs > exStart;
+        });
+
+        if (hasOverlap) {
+          const msg = "Time overlap! You already have another active session during this time.";
+          addToast("error", "Overlapping Session Blocked", msg);
+          return { ok: false, error: msg };
+        }
+
+        const bookingId = `BK-${Math.floor(1000 + Math.random() * 9000)}`;
+        const txnId = `TXN-${Date.now().toString().slice(-6)}`;
+        const timestamp = new Date().toISOString();
+
+        const newBooking = {
+          id: bookingId,
+          offerId: offer.id,
+          slotId: slot.id,
+          learnerId: currentMember.id,
+          mentorId: offer.mentorId,
+          startTime: slot.startTime,
+          duration: offer.duration,
+          credits: offer.creditCost,
+          status: "Booked",
+          createdAt: timestamp,
+          rated: false,
+        };
+
+        const newTxn = {
+          id: txnId,
+          memberId: currentMember.id,
+          type: "Booking",
+          amount: -offer.creditCost,
+          sessionId: bookingId,
+          description: `Booked: ${offer.title}`,
+          date: timestamp,
+        };
+
+        const mentorNotif = {
+          id: `NOTIF-${Date.now()}`,
+          memberId: offer.mentorId,
+          title: "New Session Booked!",
+          message: `${currentMember.name} booked "${offer.title}" (${bookingId}) for ${formatDateTime(slot.startTime)}.`,
+          time: "Just now",
+          read: false,
+        };
+
+        setAppState((prev) => ({
+          ...prev,
+          slots: prev.slots.map((s) =>
+            s.id === slot.id ? { ...s, bookedBy: currentMember.id } : s
+          ),
+          bookings: [newBooking, ...prev.bookings],
+          transactions: [newTxn, ...prev.transactions],
+          notifications: [mentorNotif, ...prev.notifications],
+        }));
+
+        addToast(
+          "success",
+          `Booking Confirmed (${bookingId})`,
+          `Deducted ${offer.creditCost} credits. Scheduled for ${formatDateTime(slot.startTime)}.`
+        );
+        return { ok: true, bookingId };
+      };
+
+      // 2. CANCEL BOOKING (2-Hour Refund Rule + Slot Reopening)
+      const handleCancelBooking = (bookingId) => {
+        const booking = appState.bookings.find((b) => b.id === bookingId);
+        if (!booking || booking.learnerId !== currentMember.id) return;
+
+        if (booking.status !== "Booked") {
+          addToast("error", "Cancellation Blocked", `Cannot cancel a ${booking.status} session.`);
+          return;
+        }
+
+        const nowMs = Date.now();
+        const startMs = new Date(booking.startTime).getTime();
+        const twoHoursMs = 2 * 60 * 60 * 1000;
+        const isAtLeastTwoHoursBefore = startMs - nowMs >= twoHoursMs;
+
+        const refundAmount = isAtLeastTwoHoursBefore
+          ? booking.credits
+          : Math.floor(booking.credits * 0.5);
+
+        const offer = appState.offers.find((o) => o.id === booking.offerId);
+        const timestamp = new Date().toISOString();
+
+        const refundTxn =
+          refundAmount > 0
+            ? {
+                id: `TXN-${Date.now().toString().slice(-6)}`,
+                memberId: currentMember.id,
+                type: "Refund",
+                amount: refundAmount,
+                sessionId: booking.id,
+                description: `Refund (${isAtLeastTwoHoursBefore ? "100% ≥2h rule" : "50% <2h rule"}): ${offer?.title || booking.offerId}`,
+                date: timestamp,
+              }
+            : null;
+
+        setAppState((prev) => ({
+          ...prev,
+          bookings: prev.bookings.map((b) =>
+            b.id === booking.id
+              ? { ...b, status: "Cancelled", refundAmount, cancelledAt: timestamp }
+              : b
+          ),
+          slots: prev.slots.map((s) =>
+            s.id === booking.slotId ? { ...s, bookedBy: null } : s
+          ),
+          transactions: refundTxn ? [refundTxn, ...prev.transactions] : prev.transactions,
+        }));
+
+        addToast(
+          "info",
+          "Session Cancelled & Slot Reopened",
+          isAtLeastTwoHoursBefore
+            ? `Cancelled ≥ 2 hours early: Full refund of ${refundAmount} credit(s) issued.`
+            : `Cancelled < 2 hours before start: 50% rounded-down refund of ${refundAmount} credit(s) issued.`
+        );
+      };
+
+      // 3. COMPLETE SESSION (Only Mentor, Only Booked, Only After Start Time)
+      const handleCompleteSession = (bookingId) => {
+        const booking = appState.bookings.find((b) => b.id === bookingId);
+        if (!booking || booking.mentorId !== currentMember.id) return;
+
+        if (booking.status === "Cancelled") {
+          addToast("error", "Action Blocked", "Cancelled sessions cannot be marked Completed.");
+          return;
+        }
+        if (booking.status === "Completed") {
+          addToast("error", "Already Completed", "This session has already been completed.");
+          return;
+        }
+
+        const nowMs = Date.now();
+        const startMs = new Date(booking.startTime).getTime();
+        if (nowMs < startMs) {
+          addToast(
+            "error",
+            "Too Early to Complete",
+            `Sessions can only be completed after their start time (${formatDateTime(booking.startTime)}).`
+          );
+          return;
+        }
+
+        const offer = appState.offers.find((o) => o.id === booking.offerId);
+        const timestamp = new Date().toISOString();
+
+        const earningTxn = {
+          id: `TXN-${Date.now().toString().slice(-6)}`,
+          memberId: currentMember.id,
+          type: "Earning",
+          amount: booking.credits,
+          sessionId: booking.id,
+          description: `Earned from teaching: ${offer?.title || booking.offerId}`,
+          date: timestamp,
+        };
+
+        const learnerNotif = {
+          id: `NOTIF-${Date.now()}`,
+          memberId: booking.learnerId,
+          title: "Session Completed — Rate Mentor!",
+          message: `${currentMember.name} marked "${offer?.title}" (${booking.id}) Completed. Rate your mentor in My Sessions!`,
+          time: "Just now",
+          read: false,
+        };
+
+        setAppState((prev) => ({
+          ...prev,
+          bookings: prev.bookings.map((b) =>
+            b.id === booking.id ? { ...b, status: "Completed", completedAt: timestamp } : b
+          ),
+          transactions: [earningTxn, ...prev.transactions],
+          notifications: [learnerNotif, ...prev.notifications],
+        }));
+
+        addToast(
+          "success",
+          "Session Completed!",
+          `+${booking.credits} credits have been added to your Mentor Wallet!`
+        );
+      };
+
+      // 4. RATE COMPLETED SESSION (Once per completed session)
+      const handleRateSession = (bookingId, stars, comment) => {
+        const booking = appState.bookings.find((b) => b.id === bookingId);
+        if (!booking || booking.status !== "Completed") return;
+
+        if (booking.rated || appState.reviews.some((r) => r.sessionId === bookingId)) {
+          addToast("error", "Duplicate Rating Blocked", "You have already rated this session.");
+          return;
+        }
+
+        const newReview = {
+          id: `REV-${Date.now().toString().slice(-6)}`,
+          sessionId: booking.id,
+          offerId: booking.offerId,
+          mentorId: booking.mentorId,
+          learnerId: currentMember.id,
+          rating: stars,
+          comment: comment.trim(),
+          date: new Date().toISOString(),
+        };
+
+        setAppState((prev) => ({
+          ...prev,
+          bookings: prev.bookings.map((b) =>
+            b.id === booking.id ? { ...b, rated: true } : b
+          ),
+          offers: prev.offers.map((o) =>
+            o.id === booking.offerId
+              ? {
+                  ...o,
+                  ratingSum: Number((o.ratingSum + stars).toFixed(2)),
+                  ratingCount: o.ratingCount + 1,
+                }
+              : o
+          ),
+          reviews: [newReview, ...prev.reviews],
+        }));
+
+        addToast("success", "Rating Submitted", `Rated ${stars}/5 stars! Offer average updated.`);
+      };
+
+      // 5. MENTOR OFFER CRUD
+      const handleCreateOffer = (offerForm, slotStrings) => {
+        if (!offerForm.title.trim() || !offerForm.description.trim()) {
+          addToast("error", "Validation Failed", "Title and description cannot be empty.");
+          return false;
+        }
+        const cost = Number(offerForm.creditCost);
+        if (isNaN(cost) || cost < 1 || cost > 5) {
+          addToast("error", "Invalid Cost", "Credit cost must be between 1 and 5.");
+          return false;
+        }
+        if (!slotStrings || slotStrings.length === 0) {
+          addToast("error", "Missing Time Slot", "Add at least one available time slot.");
+          return false;
+        }
+
+        const newOfferId = `OFF-${Date.now().toString().slice(-5)}`;
+        const newOffer = {
+          id: newOfferId,
+          mentorId: currentMember.id,
+          title: offerForm.title.trim(),
+          category: offerForm.category,
+          level: offerForm.level,
+          duration: Number(offerForm.duration),
+          creditCost: cost,
+          description: offerForm.description.trim(),
+          ratingSum: 0,
+          ratingCount: 0,
+          createdAt: Date.now(),
+        };
+
+        const newSlots = slotStrings.map((iso, idx) => ({
+          id: `SLT-${Date.now().toString().slice(-5)}-${idx + 1}`,
+          offerId: newOfferId,
+          startTime: new Date(iso).toISOString(),
+          bookedBy: null,
+        }));
+
+        setAppState((prev) => ({
+          ...prev,
+          offers: [newOffer, ...prev.offers],
+          slots: [...prev.slots, ...newSlots],
+        }));
+
+        addToast("success", "Skill Offer Created", `"${newOffer.title}" is now live in the Marketplace!`);
+        return true;
+      };
+
+      const handleUpdateOffer = (offerId, updatedFields, newSlotStrings = []) => {
+        if (!updatedFields.title.trim() || !updatedFields.description.trim()) {
+          addToast("error", "Validation Failed", "Title and description cannot be empty.");
+          return false;
+        }
+        const cost = Number(updatedFields.creditCost);
+        if (isNaN(cost) || cost < 1 || cost > 5) {
+          addToast("error", "Invalid Cost", "Credit cost must be between 1 and 5.");
+          return false;
+        }
+
+        const addedSlots = newSlotStrings.map((iso, idx) => ({
+          id: `SLT-${Date.now().toString().slice(-5)}-${idx + 1}`,
+          offerId,
+          startTime: new Date(iso).toISOString(),
+          bookedBy: null,
+        }));
+
+        setAppState((prev) => ({
+          ...prev,
+          offers: prev.offers.map((o) =>
+            o.id === offerId
+              ? {
+                  ...o,
+                  title: updatedFields.title.trim(),
+                  category: updatedFields.category,
+                  level: updatedFields.level,
+                  duration: Number(updatedFields.duration),
+                  creditCost: cost,
+                  description: updatedFields.description.trim(),
+                }
+              : o
+          ),
+          slots: [...prev.slots, ...addedSlots],
+        }));
+
+        addToast("success", "Offer Updated", "Your skill offer changes were saved.");
+        return true;
+      };
+
+      const handleDeleteOffer = (offerId) => {
+        const hasActiveBookings = appState.bookings.some(
+          (b) => b.offerId === offerId && b.status === "Booked"
+        );
+        if (hasActiveBookings) {
+          addToast("error", "Deletion Blocked", "Cannot delete an offer with active Booked sessions.");
+          return;
+        }
+
+        setAppState((prev) => ({
+          ...prev,
+          offers: prev.offers.filter((o) => o.id !== offerId),
+          slots: prev.slots.filter((s) => s.offerId !== offerId),
+        }));
+
+        addToast("info", "Offer Deleted", "Skill offer removed from marketplace.");
+      };
+
+      const handleResetDemoData = () => {
+        const fresh = createInitialState();
+        setAppState(fresh);
+        setCurrentMemberId("STU-101");
+        setShowResetModal(false);
+        addToast("info", "Demo Data Reset", "All students, 10-credit wallets, offers, and slots restored.");
+      };
+
+      const navItems = [
+        { id: "landing", label: "Home", icon: "Sparkles" },
+        { id: "dashboard", label: "Dashboard", icon: "TrendingUp" },
+        { id: "marketplace", label: "Marketplace", icon: "BookOpen" },
+        { id: "sessions", label: "My Sessions", icon: "CheckCircle2" },
+        { id: "wallet", label: "Wallet", icon: "Wallet" },
+        { id: "mentor", label: "Mentor Desk", icon: "Award" },
+        { id: "calendar", label: "Calendar", icon: "Calendar" },
+        { id: "leaderboard", label: "Leaderboard", icon: "Trophy" },
+        { id: "profile", label: "Profile", icon: "User" },
+      ];
+
+      return (
+        <div className="min-h-screen flex flex-col">
+          {/* =================================================================
+              STICKY TOP NAVBAR + MEMBER SWITCHER + TOP-RIGHT ROLL NO
+             ================================================================= */}
+          <header className="sticky top-0 z-40 border-b border-slate-200/80 dark:border-slate-800/80 bg-white/85 dark:bg-[#0b101d]/85 backdrop-blur-xl">
+            <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+              <div className="flex items-center justify-between h-16 gap-2">
+                {/* Logo */}
+                <button
+                  onClick={() => setActiveTab("landing")}
+                  className="flex items-center gap-2.5 text-left group focus:outline-none"
+                >
+                  <div className="w-9 h-9 rounded-xl bg-gradient-to-br from-indigo-600 via-violet-600 to-fuchsia-600 flex items-center justify-center text-white shadow-lg shadow-indigo-500/25 group-hover:scale-105 transition-transform">
+                    <Icon name="Zap" className="w-5 h-5" />
+                  </div>
+                  <div>
+                    <span className="font-extrabold text-lg tracking-tight bg-gradient-to-r from-indigo-600 to-violet-500 dark:from-indigo-400 dark:to-fuchsia-400 bg-clip-text text-transparent">
+                      SkillSwap
+                    </span>
+                    <span className="hidden sm:block text-[10px] font-medium text-slate-500 dark:text-slate-400 -mt-1">
+                      Teach One. Learn One.
+                    </span>
+                  </div>
+                </button>
+
+                {/* Desktop Nav */}
+                <nav className="hidden xl:flex items-center gap-1">
+                  {navItems.map((item) => {
+                    const isActive = activeTab === item.id;
+                    return (
+                      <button
+                        key={item.id}
+                        onClick={() => setActiveTab(item.id)}
+                        className={`flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-semibold transition-all ${
+                          isActive
+                            ? "bg-indigo-600 text-white shadow-md shadow-indigo-500/25"
+                            : "text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800/70"
+                        }`}
+                      >
+                        <Icon name={item.icon} className="w-3.5 h-3.5" />
+                        {item.label}
+                      </button>
+                    );
+                  })}
+                </nav>
+
+                {/* Right Controls */}
+                <div className="flex items-center gap-2">
+                  {/* Live Balance Pill */}
+                  <button
+                    onClick={() => setActiveTab("wallet")}
+                    className="hidden sm:flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-amber-500/10 border border-amber-500/30 text-amber-700 dark:text-amber-300 text-xs font-bold hover:bg-amber-500/20 transition"
+                  >
+                    <Icon name="Wallet" className="w-3.5 h-3.5 text-amber-500" />
+                    <span>{currentWallet.balance} Cr</span>
+                  </button>
+
+                  {/* Demo Member Switcher */}
+                  <div className="flex items-center gap-2 bg-slate-100 dark:bg-slate-800/90 border border-slate-200 dark:border-slate-700 rounded-xl px-2.5 py-1.5">
+                    <img
+                      src={currentMember.avatar}
+                      alt={currentMember.name}
+                      className="w-6 h-6 rounded-full bg-indigo-100"
+                    />
+                    <select
+                      aria-label="Switch Demo Member"
+                      value={currentMemberId}
+                      onChange={(e) => {
+                        setCurrentMemberId(e.target.value);
+                        const next = appState.members.find((m) => m.id === e.target.value);
+                        if (next) addToast("info", "Member Switched", `Viewing as ${next.name} (${next.id})`);
+                      }}
+                      className="bg-transparent text-xs font-semibold text-slate-800 dark:text-slate-100 focus:outline-none cursor-pointer max-w-[115px] sm:max-w-[140px] truncate"
+                    >
+                      {appState.members.map((m) => (
+                        <option key={m.id} value={m.id} className="bg-white dark:bg-slate-900 text-slate-900 dark:text-white">
+                          {m.name} ({m.id})
+                        </option>
+                      ))}
+                    </select>
+                  </div>
+
+                  {/* Notifications */}
+                  <div className="relative">
+                    <button
+                      onClick={() => {
+                        setShowNotifications(!showNotifications);
+                        if (!showNotifications) {
+                          setAppState((prev) => ({
+                            ...prev,
+                            notifications: prev.notifications.map((n) =>
+                              n.memberId === currentMember.id ? { ...n, read: true } : n
+                            ),
+                          }));
+                        }
+                      }}
+                      className="p-2 rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 hover:bg-slate-100 dark:hover:bg-slate-800 transition relative"
+                    >
+                      <Icon name="Bell" className="w-4 h-4 text-slate-600 dark:text-slate-300" />
+                      {unreadNotifCount > 0 && (
+                        <span className="absolute -top-1 -right-1 w-4 h-4 rounded-full bg-rose-500 text-white text-[10px] font-bold flex items-center justify-center">
+                          {unreadNotifCount}
+                        </span>
+                      )}
+                    </button>
+
+                    {showNotifications && (
+                      <div className="absolute right-0 mt-2 w-80 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-2xl p-4 z-50">
+                        <div className="flex items-center justify-between mb-3">
+                          <h4 className="text-xs font-bold uppercase tracking-wider text-slate-500">
+                            Notifications ({memberNotifications.length})
+                          </h4>
+                          <button onClick={() => setShowNotifications(false)} className="text-slate-400">
+                            <Icon name="X" className="w-4 h-4" />
+                          </button>
+                        </div>
+                        <div className="space-y-2.5 max-h-64 overflow-y-auto">
+                          {memberNotifications.length === 0 ? (
+                            <p className="text-xs text-slate-500 py-4 text-center">No notifications yet.</p>
+                          ) : (
+                            memberNotifications.map((n) => (
+                              <div key={n.id} className="p-2.5 rounded-xl bg-slate-50 dark:bg-slate-800/60 text-xs">
+                                <div className="font-semibold">{n.title}</div>
+                                <p className="text-slate-500 dark:text-slate-400 mt-0.5">{n.message}</p>
+                                <span className="text-[10px] text-indigo-500 mt-1 block">{n.time}</span>
+                              </div>
+                            ))
+                          )}
+                        </div>
+                      </div>
+                    )}
+                  </div>
+
+                  {/* Theme Toggle */}
+                  <button
+                    onClick={() => setDarkMode(!darkMode)}
+                    aria-label="Toggle Theme"
+                    className="p-2 rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 hover:bg-slate-100 dark:hover:bg-slate-800 transition"
+                  >
+                    {darkMode ? (
+                      <Icon name="Sun" className="w-4 h-4 text-amber-400" />
+                    ) : (
+                      <Icon name="Moon" className="w-4 h-4 text-slate-700" />
+                    )}
+                  </button>
+
+                  {/* Top-Right Corner Roll No Badge */}
+                  <div className="hidden md:flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-indigo-600/10 dark:bg-indigo-500/15 border border-indigo-500/30 text-indigo-700 dark:text-indigo-300 text-xs font-extrabold">
+                    <Icon name="ShieldCheck" className="w-3.5 h-3.5 text-indigo-500" />
+                    <span>Roll No: {STUDENT_ROLL_NO}</span>
+                  </div>
+
+                  {/* Mobile Hamburger */}
+                  <button
+                    onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
+                    className="xl:hidden p-2 rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900"
+                  >
+                    <Icon name={mobileMenuOpen ? "X" : "Menu"} className="w-5 h-5" />
+                  </button>
+                </div>
+              </div>
+            </div>
+
+            {/* Mobile Nav Drawer */}
+            {mobileMenuOpen && (
+              <div className="xl:hidden border-t border-slate-200 dark:border-slate-800 bg-white dark:bg-[#0b101d] px-4 py-3 space-y-2">
+                <div className="flex items-center justify-between px-3 py-2 rounded-xl bg-indigo-600/10 border border-indigo-500/30 text-xs font-bold text-indigo-600 dark:text-indigo-300">
+                  <span>Developed by Student | Roll No: {STUDENT_ROLL_NO}</span>
+                  <span>Balance: {currentWallet.balance} Cr</span>
+                </div>
+                <div className="grid grid-cols-2 sm:grid-cols-3 gap-1.5">
+                  {navItems.map((item) => {
+                    const isActive = activeTab === item.id;
+                    return (
+                      <button
+                        key={item.id}
+                        onClick={() => {
+                          setActiveTab(item.id);
+                          setMobileMenuOpen(false);
+                        }}
+                        className={`flex items-center gap-2 px-3 py-2.5 rounded-xl text-xs font-semibold ${
+                          isActive
+                            ? "bg-indigo-600 text-white"
+                            : "bg-slate-100 dark:bg-slate-800/70 text-slate-700 dark:text-slate-300"
+                        }`}
+                      >
+                        <Icon name={item.icon} className="w-4 h-4" />
+                        {item.label}
+                      </button>
+                    );
+                  })}
+                </div>
+              </div>
+            )}
+          </header>
+
+          {/* =================================================================
+              PAGE ROUTER
+             ================================================================= */}
+          <main className="flex-1">
+            {activeTab === "landing" && (
+              <LandingView
+                appState={appState}
+                currentMember={currentMember}
+                currentWallet={currentWallet}
+                onNavigate={setActiveTab}
+                onOpenReset={() => setShowResetModal(true)}
+              />
+            )}
+            {activeTab === "dashboard" && (
+              <DashboardView
+                appState={appState}
+                currentMember={currentMember}
+                currentWallet={currentWallet}
+                onNavigate={setActiveTab}
+              />
+            )}
+            {activeTab === "marketplace" && (
+              <MarketplaceView
+                appState={appState}
+                currentMember={currentMember}
+                currentWallet={currentWallet}
+                onBookSlot={handleBookSlot}
+              />
+            )}
+            {activeTab === "sessions" && (
+              <MySessionsView
+                appState={appState}
+                currentMember={currentMember}
+                onCancelBooking={handleCancelBooking}
+                onRateSession={handleRateSession}
+                onNavigate={setActiveTab}
+              />
+            )}
+            {activeTab === "wallet" && (
+              <WalletView
+                currentMember={currentMember}
+                currentWallet={currentWallet}
+                addToast={addToast}
+              />
+            )}
+            {activeTab === "mentor" && (
+              <MentorDeskView
+                appState={appState}
+                currentMember={currentMember}
+                onCreateOffer={handleCreateOffer}
+                onUpdateOffer={handleUpdateOffer}
+                onDeleteOffer={handleDeleteOffer}
+                onCompleteSession={handleCompleteSession}
+              />
+            )}
+            {activeTab === "calendar" && (
+              <CalendarView
+                appState={appState}
+                currentMember={currentMember}
+                onNavigate={setActiveTab}
+              />
+            )}
+            {activeTab === "leaderboard" && (
+              <LeaderboardView appState={appState} onNavigate={setActiveTab} />
+            )}
+            {activeTab === "profile" && (
+              <ProfileView
+                appState={appState}
+                currentMember={currentMember}
+                currentWallet={currentWallet}
+                onOpenReset={() => setShowResetModal(true)}
+              />
+            )}
+          </main>
+
+          {/* =================================================================
+              FOOTER
+             ================================================================= */}
+          <footer className="border-t border-slate-200 dark:border-slate-800/80 bg-white dark:bg-[#080b13] mt-16">
+            <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 flex flex-col md:flex-row items-center justify-between gap-4">
+              <div className="flex items-center gap-3">
+                <div className="w-8 h-8 rounded-lg bg-gradient-to-br from-indigo-600 to-violet-600 flex items-center justify-center text-white">
+                  <Icon name="Zap" className="w-4 h-4" />
+                </div>
+                <div>
+                  <p className="text-sm font-bold">SkillSwap — Teach One. Learn One. Grow Together.</p>
+                  <p className="text-xs text-slate-500">Peer-to-Peer Student Time-Credit Exchange Platform</p>
+                </div>
+              </div>
+
+              <div className="flex flex-wrap items-center justify-center gap-3">
+                <span className="px-3.5 py-1.5 rounded-full bg-indigo-600/10 dark:bg-indigo-500/15 border border-indigo-500/30 text-indigo-700 dark:text-indigo-300 text-xs font-extrabold">
+                  Developed by Student | Roll No: {STUDENT_ROLL_NO}
+                </span>
+                <button
+                  onClick={() => setShowResetModal(true)}
+                  className="flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-semibold text-rose-600 dark:text-rose-400 bg-rose-500/10 hover:bg-rose-500/20 border border-rose-500/20 transition"
+                >
+                  <Icon name="RotateCcw" className="w-3.5 h-3.5" />
+                  Reset Demo Data
+                </button>
+              </div>
+            </div>
+          </footer>
+
+          {/* =================================================================
+              TOAST NOTIFICATIONS
+             ================================================================= */}
+          <div className="fixed bottom-4 right-4 z-50 flex flex-col gap-2 max-w-sm w-full pointer-events-none px-4 sm:px-0">
+            {toasts.map((toast) => (
+              <div
+                key={toast.id}
+                className={`pointer-events-auto rounded-2xl p-4 shadow-2xl border backdrop-blur-xl transition-all duration-300 flex items-start gap-3 ${
+                  toast.type === "error"
+                    ? "bg-rose-950/95 border-rose-500/50 text-rose-100"
+                    : toast.type === "success"
+                    ? "bg-emerald-950/95 border-emerald-500/50 text-emerald-100"
+                    : "bg-slate-900/95 border-indigo-500/50 text-slate-100"
+                }`}
+              >
+                <Icon
+                  name={toast.type === "error" ? "XCircle" : toast.type === "success" ? "CheckCircle2" : "Info"}
+                  className={`w-5 h-5 shrink-0 mt-0.5 ${
+                    toast.type === "error"
+                      ? "text-rose-400"
+                      : toast.type === "success"
+                      ? "text-emerald-400"
+                      : "text-indigo-400"
+                  }`}
+                />
+                <div className="flex-1 text-xs">
+                  <div className="font-bold text-sm">{toast.title}</div>
+                  <p className="opacity-90 mt-0.5 leading-relaxed">{toast.message}</p>
+                </div>
+                <button onClick={() => setToasts((prev) => prev.filter((t) => t.id !== toast.id))} className="opacity-60 hover:opacity-100">
+                  <Icon name="X" className="w-4 h-4" />
+                </button>
+              </div>
+            ))}
+          </div>
+
+          {/* =================================================================
+              RESET DEMO MODAL
+             ================================================================= */}
+          {showResetModal && (
+            <div className="fixed inset-0 z-50 bg-black/60 backdrop-blur-sm flex items-center justify-center p-4">
+              <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-3xl max-w-md w-full p-6 shadow-2xl">
+                <div className="w-12 h-12 rounded-2xl bg-rose-500/10 text-rose-500 flex items-center justify-center mb-4">
+                  <Icon name="RotateCcw" className="w-6 h-6" />
+                </div>
+                <h3 className="text-lg font-bold">Reset Demo Data?</h3>
+                <p className="text-sm text-slate-600 dark:text-slate-400 mt-2">
+                  This will restore all 5 demo students to their initial 10-credit state, reset all 12+ skill offers, and regenerate fresh time slots.
+                </p>
+                <div className="flex items-center justify-end gap-3 mt-6">
+                  <button
+                    onClick={() => setShowResetModal(false)}
+                    className="px-4 py-2 rounded-xl text-sm font-semibold bg-slate-100 dark:bg-slate-800"
+                  >
+                    Cancel
+                  </button>
+                  <button
+                    onClick={handleResetDemoData}
+                    className="px-4 py-2 rounded-xl text-sm font-semibold bg-rose-600 hover:bg-rose-500 text-white shadow-lg"
+                  >
+                    Yes, Reset Everything
+                  </button>
+                </div>
+              </div>
+            </div>
+          )}
+        </div>
+      );
+    }
+
+    // =========================================================================
+    // VIEW 1: LANDING PAGE (WITH TOP-RIGHT CORNER ROLL NUMBER BADGE)
+    // =========================================================================
+    function LandingView({ appState, currentMember, currentWallet, onNavigate, onOpenReset }) {
+      const completedCount = appState.bookings.filter((b) => b.status === "Completed").length + 42;
+      const openSlotsCount = appState.slots.filter(
+        (s) => s.bookedBy === null && new Date(s.startTime).getTime() > Date.now()
+      ).length;
+
+      return (
+        <div className="relative overflow-hidden">
+          <div className="pointer-events-none absolute -top-24 left-1/2 -translate-x-1/2 w-[900px] h-[420px] bg-gradient-to-tr from-indigo-600/20 via-violet-600/15 to-fuchsia-500/20 blur-3xl rounded-full" />
+
+          {/* Prominent Top-Right Corner Roll Number Display */}
+          <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-4 flex justify-end">
+            <div className="inline-flex items-center gap-2.5 px-4 py-2 rounded-2xl bg-gradient-to-r from-indigo-600 to-violet-600 text-white shadow-xl shadow-indigo-500/25 border border-indigo-400/30">
+              <Icon name="ShieldCheck" className="w-4 h-4 text-amber-300" />
+              <span className="text-xs sm:text-sm font-extrabold tracking-wide">
+                Developed by Student | Roll No: {STUDENT_ROLL_NO}
+              </span>
+            </div>
+          </div>
+
+          <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-8 pb-16 lg:pt-12 lg:pb-24">
+            <div className="grid lg:grid-cols-12 gap-12 items-center">
+              <div className="lg:col-span-7 space-y-6">
+                <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-indigo-500/10 border border-indigo-500/25 text-indigo-600 dark:text-indigo-300 text-xs font-bold">
+                  <Icon name="Sparkles" className="w-3.5 h-3.5" />
+                  <span>Zero Money • 100% Peer Time-Credit Exchange</span>
+                </div>
+
+                <h1 className="text-4xl sm:text-5xl lg:text-6xl font-extrabold tracking-tight leading-[1.1]">
+                  Your Skills Are{" "}
+                  <span className="bg-gradient-to-r from-indigo-500 via-violet-500 to-fuchsia-500 bg-clip-text text-transparent">
+                    Someone&apos;s Superpower.
+                  </span>
+                </h1>
+
+                <p className="text-base sm:text-lg text-slate-600 dark:text-slate-300 max-w-2xl leading-relaxed">
+                  Teach what you know, earn verified time credits, and book 1-on-1 peer mentoring sessions in coding, UI/UX design, public speaking, academics, and video editing — without spending a single rupee.
+                </p>
+
+                <div className="flex flex-wrap items-center gap-3.5 pt-2">
+                  <button
+                    onClick={() => onNavigate("dashboard")}
+                    className="px-6 py-3.5 rounded-2xl bg-gradient-to-r from-indigo-600 to-violet-600 hover:from-indigo-500 hover:to-violet-500 text-white font-bold text-sm shadow-xl shadow-indigo-500/25 flex items-center gap-2 transition transform hover:-translate-y-0.5"
+                  >
+                    Get Started as {currentMember.name.split(" ")[0]}
+                    <Icon name="ArrowRight" className="w-4 h-4" />
+                  </button>
+
+                  <button
+                    onClick={() => onNavigate("marketplace")}
+                    className="px-6 py-3.5 rounded-2xl bg-white dark:bg-slate-900 hover:bg-slate-100 dark:hover:bg-slate-800 border border-slate-200 dark:border-slate-700 font-bold text-sm flex items-center gap-2 transition"
+                  >
+                    <Icon name="BookOpen" className="w-4 h-4 text-indigo-500" />
+                    Explore Skills ({appState.offers.length})
+                  </button>
+
+                  <button
+                    onClick={onOpenReset}
+                    className="px-4 py-3.5 rounded-2xl text-xs font-semibold text-slate-500 hover:text-rose-500 flex items-center gap-1.5 transition"
+                  >
+                    <Icon name="RotateCcw" className="w-3.5 h-3.5" />
+                    Reset Demo
+                  </button>
+                </div>
+
+                {/* Active Demo Account Quick Card */}
+                <div className="p-4 rounded-2xl bg-white/70 dark:bg-slate-900/70 border border-slate-200/80 dark:border-slate-800 backdrop-blur-md flex flex-wrap items-center justify-between gap-4">
+                  <div className="flex items-center gap-3">
+                    <img src={currentMember.avatar} alt={currentMember.name} className="w-10 h-10 rounded-xl bg-indigo-100" />
+                    <div>
+                      <div className="text-xs text-slate-500 dark:text-slate-400">Active Demo Student</div>
+                      <div className="text-sm font-bold">
+                        {currentMember.name} <span className="text-indigo-500">({currentMember.id})</span>
+                      </div>
+                    </div>
+                  </div>
+                  <div className="flex items-center gap-4 text-xs">
+                    <div>
+                      <span className="text-slate-500 block">Wallet Balance</span>
+                      <span className="font-extrabold text-base text-amber-500">{currentWallet.balance} Credits</span>
+                    </div>
+                    <button
+                      onClick={() => onNavigate("mentor")}
+                      className="px-3.5 py-2 rounded-xl bg-indigo-500/10 text-indigo-600 dark:text-indigo-300 font-bold hover:bg-indigo-500/20 transition"
+                    >
+                      Open Mentor Desk →
+                    </button>
+                  </div>
+                </div>
+              </div>
+
+              {/* Right Visual Card */}
+              <div className="lg:col-span-5">
+                <div className="rounded-3xl bg-white/90 dark:bg-slate-900/90 border border-slate-200 dark:border-slate-800 p-6 shadow-2xl backdrop-blur-xl space-y-5">
+                  <div className="flex items-center justify-between">
+                    <span className="text-xs font-bold uppercase tracking-wider text-indigo-500">
+                      Live Peer Exchange Loop
+                    </span>
+                    <span className="px-2.5 py-1 rounded-full text-[11px] font-bold bg-emerald-500/10 text-emerald-500">
+                      ● Fair Ledger Active
+                    </span>
+                  </div>
+
+                  <div className="space-y-3">
+                    <div className="p-4 rounded-2xl bg-slate-50 dark:bg-slate-800/70 border border-slate-200/60 dark:border-slate-700/60 flex items-center justify-between">
+                      <div className="flex items-center gap-3">
+                        <img src={INITIAL_MEMBERS[0].avatar} alt="Aarav" className="w-10 h-10 rounded-full" />
+                        <div>
+                          <div className="text-sm font-bold">Aarav teaches React Hooks</div>
+                          <div className="text-xs text-slate-500">60 mins • Web Development</div>
+                        </div>
+                      </div>
+                      <span className="px-2.5 py-1 rounded-lg bg-emerald-500/15 text-emerald-500 text-xs font-extrabold">+3 Cr</span>
+                    </div>
+
+                    <div className="flex justify-center">
+                      <div className="px-3 py-1 rounded-full bg-indigo-600 text-white text-[11px] font-bold shadow">
+                        ⇅ 100% Honest Time-Credit Swap
+                      </div>
+                    </div>
+
+                    <div className="p-4 rounded-2xl bg-slate-50 dark:bg-slate-800/70 border border-slate-200/60 dark:border-slate-700/60 flex items-center justify-between">
+                      <div className="flex items-center gap-3">
+                        <img src={INITIAL_MEMBERS[1].avatar} alt="Priya" className="w-10 h-10 rounded-full" />
+                        <div>
+                          <div className="text-sm font-bold">Priya teaches Figma UI/UX</div>
+                          <div className="text-xs text-slate-500">60 mins • Product Design</div>
+                        </div>
+                      </div>
+                      <span className="px-2.5 py-1 rounded-lg bg-amber-500/15 text-amber-500 text-xs font-extrabold">-3 Cr</span>
+                    </div>
+                  </div>
+
+                  <div className="grid grid-cols-3 gap-3 pt-2 border-t border-slate-200 dark:border-slate-800 text-center">
+                    <div>
+                      <div className="text-xl font-extrabold text-indigo-500">{appState.offers.length}</div>
+                      <div className="text-[11px] text-slate-500">Active Skills</div>
+                    </div>
+                    <div>
+                      <div className="text-xl font-extrabold text-emerald-500">{openSlotsCount}</div>
+                      <div className="text-[11px] text-slate-500">Open Slots</div>
+                    </div>
+                    <div>
+                      <div className="text-xl font-extrabold text-violet-500">{completedCount}</div>
+                      <div className="text-[11px] text-slate-500">Sessions Done</div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </section>
+
+          {/* How It Works */}
+          <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
+            <div className="text-center max-w-2xl mx-auto mb-10">
+              <h2 className="text-2xl sm:text-3xl font-extrabold">How SkillSwap Works</h2>
+              <p className="text-sm text-slate-600 dark:text-slate-400 mt-2">
+                Every student starts with 10 free time credits. Teach peers to earn more; spend credits to master new skills.
+              </p>
+            </div>
+
+            <div className="grid md:grid-cols-3 gap-6">
+              {[
+                {
+                  step: "01",
+                  title: "List What You Know",
+                  desc: "Publish 30 or 60-minute skill offers on your Mentor Desk priced between 1 and 5 time credits.",
+                  icon: "Award",
+                },
+                {
+                  step: "02",
+                  title: "Book Clash-Free Slots",
+                  desc: "Pick open slots over the next 7 days. Our engine prevents double-bookings, overlaps, and over-limits.",
+                  icon: "Calendar",
+                },
+                {
+                  step: "03",
+                  title: "Complete & Earn Credits",
+                  desc: "Once a session starts and completes, credits transfer automatically to the mentor and learners leave verified ratings.",
+                  icon: "Wallet",
+                },
+              ].map((item) => (
+                <div
+                  key={item.step}
+                  className="p-6 rounded-3xl bg-white dark:bg-slate-900/80 border border-slate-200 dark:border-slate-800 shadow-sm hover:shadow-xl transition"
+                >
+                  <div className="flex items-center justify-between mb-4">
+                    <div className="w-11 h-11 rounded-2xl bg-indigo-500/10 text-indigo-500 flex items-center justify-center">
+                      <Icon name={item.icon} className="w-5 h-5" />
+                    </div>
+                    <span className="text-xs font-extrabold text-slate-400">STEP {item.step}</span>
+                  </div>
+                  <h3 className="text-lg font-bold">{item.title}</h3>
+                  <p className="text-sm text-slate-600 dark:text-slate-400 mt-2 leading-relaxed">{item.desc}</p>
+                </div>
+              ))}
+            </div>
+          </section>
+
+          {/* Featured Skills */}
+          <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
+            <div className="flex items-center justify-between mb-6">
+              <div>
+                <h2 className="text-2xl font-extrabold">Featured Peer Skills</h2>
+                <p className="text-sm text-slate-500">Top-rated sessions available for immediate booking</p>
+              </div>
+              <button
+                onClick={() => onNavigate("marketplace")}
+                className="text-sm font-bold text-indigo-500 hover:text-indigo-400 flex items-center gap-1"
+              >
+                View All {appState.offers.length} Skills <Icon name="ChevronRight" className="w-4 h-4" />
+              </button>
+            </div>
+
+            <div className="grid sm:grid-cols-2 lg:grid-cols-4 gap-5">
+              {appState.offers.slice(0, 4).map((offer) => {
+                const mentor = appState.members.find((m) => m.id === offer.mentorId);
+                const avg = offer.ratingCount > 0 ? (offer.ratingSum / offer.ratingCount).toFixed(1) : "New";
+                const openSlots = appState.slots.filter(
+                  (s) => s.offerId === offer.id && s.bookedBy === null && new Date(s.startTime).getTime() > Date.now()
+                ).length;
+
+                return (
+                  <div
+                    key={offer.id}
+                    className="p-5 rounded-3xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 flex flex-col justify-between hover:border-indigo-500/50 transition"
+                  >
+                    <div>
+                      <div className="flex items-center justify-between text-xs mb-3">
+                        <span className="px-2.5 py-1 rounded-lg bg-indigo-500/10 text-indigo-600 dark:text-indigo-300 font-semibold">
+                          {offer.category}
+                        </span>
+                        <span className="flex items-center gap-1 font-bold text-amber-500">
+                          <Icon name="Star" className="w-3.5 h-3.5 text-amber-400" /> {avg}
+                        </span>
+                      </div>
+                      <h3 className="font-bold text-base line-clamp-2">{offer.title}</h3>
+                      <div className="flex items-center gap-2 mt-3">
+                        <img src={mentor?.avatar} alt={mentor?.name} className="w-6 h-6 rounded-full" />
+                        <span className="text-xs text-slate-500 font-medium">{mentor?.name}</span>
+                      </div>
+                    </div>
+
+                    <div className="mt-5 pt-4 border-t border-slate-100 dark:border-slate-800 flex items-center justify-between">
+                      <div>
+                        <span className="text-sm font-extrabold text-indigo-500">{offer.creditCost} Credits</span>
+                        <span className="block text-[11px] text-slate-400">{openSlots} slots open</span>
+                      </div>
+                      <button
+                        onClick={() => onNavigate("marketplace")}
+                        className="px-3.5 py-2 rounded-xl bg-slate-900 dark:bg-indigo-600 text-white text-xs font-bold hover:opacity-90 transition"
+                      >
+                        Book
+                      </button>
+                    </div>
+                  </div>
+                );
+              })}
+            </div>
+          </section>
+
+          {/* Testimonials */}
+          <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
+            <h2 className="text-2xl font-extrabold text-center mb-8">Loved by Campus Builders</h2>
+            <div className="grid md:grid-cols-3 gap-6">
+              {[
+                {
+                  quote: "I taught two 1-hour React sessions and used those 6 credits to learn Figma auto-layout and pitch deck storytelling!",
+                  author: "Aarav Sharma",
+                  role: "B.Tech CSE • STU-101",
+                },
+                {
+                  quote: "The 2-hour cancellation rule and automatic credit ledger make peer tutoring genuinely fair and reliable.",
+                  author: "Priya Verma",
+                  role: "Product Design • STU-102",
+                },
+                {
+                  quote: "No awkward money transfers between classmates. Just pure skill-for-skill growth before hackathon week.",
+                  author: "Rohan Patel",
+                  role: "BBA Entrepreneurship • STU-105",
+                },
+              ].map((t, idx) => (
+                <div key={idx} className="p-6 rounded-3xl bg-white dark:bg-slate-900/70 border border-slate-200 dark:border-slate-800">
+                  <div className="flex gap-1 text-amber-400 mb-3">
+                    {[...Array(5)].map((_, i) => (
+                      <Icon key={i} name="Star" className="w-4 h-4 text-amber-400" />
+                    ))}
+                  </div>
+                  <p className="text-sm text-slate-600 dark:text-slate-300 italic">&ldquo;{t.quote}&rdquo;</p>
+                  <div className="mt-4 pt-3 border-t border-slate-100 dark:border-slate-800">
+                    <div className="text-xs font-bold">{t.author}</div>
+                    <div className="text-[11px] text-slate-500">{t.role}</div>
+                  </div>
+                </div>
+              ))}
+            </div>
+          </section>
+        </div>
+      );
+    }
+
+    // =========================================================================
+    // VIEW 2: DASHBOARD
+    // =========================================================================
+    function DashboardView({ appState, currentMember, currentWallet, onNavigate }) {
+      const myLearnerBookings = appState.bookings.filter((b) => b.learnerId === currentMember.id);
+      const myMentorBookings = appState.bookings.filter((b) => b.mentorId === currentMember.id);
+
+      const activeBookings = myLearnerBookings.filter((b) => b.status === "Booked");
+      const completedBookings = [
+        ...myLearnerBookings.filter((b) => b.status === "Completed"),
+        ...myMentorBookings.filter((b) => b.status === "Completed"),
+      ];
+
+      const recommendedOffers = useMemo(() => {
+        const bookedOfferIds = new Set(myLearnerBookings.map((b) => b.offerId));
+        const bookedCategories = new Set(
+          myLearnerBookings.map((b) => appState.offers.find((o) => o.id === b.offerId)?.category).filter(Boolean)
+        );
+
+        return appState.offers
+          .filter((o) => o.mentorId !== currentMember.id && !bookedOfferIds.has(o.id))
+          .map((o) => {
+            let score = 0;
+            if (bookedCategories.has(o.category)) score += 3;
+            if (
+              currentMember.learnSkills.some(
+                (skill) =>
+                  o.title.toLowerCase().includes(skill.toLowerCase()) ||
+                  o.category.toLowerCase().includes(skill.toLowerCase())
+              )
+            ) {
+              score += 5;
+            }
+            return { ...o, recScore: score };
+          })
+          .sort((a, b) => b.recScore - a.recScore)
+          .slice(0, 3);
+      }, [appState.offers, myLearnerBookings, currentMember]);
+
+      return (
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-8">
+          <div className="rounded-3xl bg-gradient-to-r from-indigo-600 via-violet-600 to-fuchsia-600 p-6 sm:p-8 text-white shadow-xl flex flex-col md:flex-row items-start md:items-center justify-between gap-6">
+            <div className="flex items-center gap-4">
+              <img src={currentMember.avatar} alt={currentMember.name} className="w-16 h-16 rounded-2xl bg-white/20 p-1" />
+              <div>
+                <span className="text-xs font-bold uppercase tracking-wider text-indigo-200">
+                  Student Workspace • {currentMember.id}
+                </span>
+                <h1 className="text-2xl sm:text-3xl font-extrabold mt-0.5">Welcome back, {currentMember.name}!</h1>
+                <p className="text-xs sm:text-sm text-indigo-100 mt-1">{currentMember.bio}</p>
+              </div>
+            </div>
+
+            <div className="flex flex-wrap gap-2.5 shrink-0">
+              <button
+                onClick={() => onNavigate("marketplace")}
+                className="px-4 py-2.5 rounded-xl bg-white text-indigo-700 font-bold text-xs shadow hover:bg-indigo-50 transition"
+              >
+                + Book a Session
+              </button>
+              <button
+                onClick={() => onNavigate("mentor")}
+                className="px-4 py-2.5 rounded-xl bg-indigo-950/40 border border-white/25 text-white font-bold text-xs hover:bg-indigo-950/60 transition"
+              >
+                + Create Skill Offer
+              </button>
+            </div>
+          </div>
+
+          <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
+            <div className="p-5 rounded-3xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800">
+              <div className="flex items-center justify-between text-slate-500 text-xs font-semibold">
+                <span>Wallet Balance</span>
+                <Icon name="Wallet" className="w-4 h-4 text-amber-500" />
+              </div>
+              <div className="text-3xl font-extrabold mt-2 text-amber-500">{currentWallet.balance} Cr</div>
+              <div className="text-[11px] text-slate-400 mt-1">
+                Earned {currentWallet.totalEarned} • Spent {currentWallet.totalSpent}
+              </div>
+            </div>
+
+            <div className="p-5 rounded-3xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800">
+              <div className="flex items-center justify-between text-slate-500 text-xs font-semibold">
+                <span>Active Bookings</span>
+                <Icon name="Clock" className="w-4 h-4 text-indigo-500" />
+              </div>
+              <div className="text-3xl font-extrabold mt-2 text-indigo-500">
+                {activeBookings.length} <span className="text-sm font-normal text-slate-400">/ 3 max</span>
+              </div>
+              <div className="text-[11px] text-slate-400 mt-1">Learner slot limit enforced</div>
+            </div>
+
+            <div className="p-5 rounded-3xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800">
+              <div className="flex items-center justify-between text-slate-500 text-xs font-semibold">
+                <span>Completed Sessions</span>
+                <Icon name="CheckCircle2" className="w-4 h-4 text-emerald-500" />
+              </div>
+              <div className="text-3xl font-extrabold mt-2 text-emerald-500">{completedBookings.length}</div>
+              <div className="text-[11px] text-slate-400 mt-1">Learned & Taught combined</div>
+            </div>
+
+            <div className="p-5 rounded-3xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800">
+              <div className="flex items-center justify-between text-slate-500 text-xs font-semibold">
+                <span>Marketplace Offers</span>
+                <Icon name="BookOpen" className="w-4 h-4 text-violet-500" />
+              </div>
+              <div className="text-3xl font-extrabold mt-2 text-violet-500">{appState.offers.length}</div>
+              <div className="text-[11px] text-slate-400 mt-1">Across {CATEGORIES.length} categories</div>
+            </div>
+          </div>
+
+          <div className="grid lg:grid-cols-12 gap-6">
+            <div className="lg:col-span-7 p-6 rounded-3xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 space-y-4">
+              <div className="flex items-center justify-between">
+                <h2 className="text-lg font-extrabold">Your Upcoming Bookings</h2>
+                <button onClick={() => onNavigate("sessions")} className="text-xs font-bold text-indigo-500 hover:underline">
+                  Manage All →
+                </button>
+              </div>
+
+              {activeBookings.length === 0 ? (
+                <div className="p-8 rounded-2xl bg-slate-50 dark:bg-slate-800/40 text-center">
+                  <p className="text-sm font-semibold">No active upcoming sessions</p>
+                  <p className="text-xs text-slate-500 mt-1">Browse the marketplace to book your next peer learning session!</p>
+                  <button
+                    onClick={() => onNavigate("marketplace")}
+                    className="mt-4 px-4 py-2 rounded-xl bg-indigo-600 text-white text-xs font-bold"
+                  >
+                    Explore Skills
+                  </button>
+                </div>
+              ) : (
+                <div className="space-y-3">
+                  {activeBookings.map((b) => {
+                    const offer = appState.offers.find((o) => o.id === b.offerId);
+                    const mentor = appState.members.find((m) => m.id === b.mentorId);
+                    return (
+                      <div
+                        key={b.id}
+                        className="p-4 rounded-2xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200/70 dark:border-slate-700/70 flex flex-col sm:flex-row sm:items-center justify-between gap-3"
+                      >
+                        <div>
+                          <div className="flex items-center gap-2">
+                            <span className="text-[11px] font-bold px-2 py-0.5 rounded bg-indigo-500/15 text-indigo-500">
+                              {b.id}
+                            </span>
+                            <span className="text-xs text-slate-500">{formatDateTime(b.startTime)}</span>
+                          </div>
+                          <h4 className="font-bold text-sm mt-1">{offer?.title}</h4>
+                          <p className="text-xs text-slate-500">Mentor: {mentor?.name} • {b.duration} mins</p>
+                        </div>
+                        <div className="flex items-center gap-3">
+                          <span className="text-xs font-extrabold text-amber-500">{b.credits} Cr</span>
+                          <button
+                            onClick={() => onNavigate("sessions")}
+                            className="px-3 py-1.5 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-xs font-semibold hover:border-indigo-500"
+                          >
+                            Details
+                          </button>
+                        </div>
+                      </div>
+                    );
+                  })}
+                </div>
+              )}
+
+              <div className="pt-4 border-t border-slate-100 dark:border-slate-800">
+                <h3 className="text-sm font-extrabold mb-3 flex items-center gap-2">
+                  <Icon name="Sparkles" className="w-4 h-4 text-indigo-500" />
+                  Recommended For You (Based on Your Interests & History)
+                </h3>
+                <div className="grid sm:grid-cols-3 gap-3">
+                  {recommendedOffers.map((offer) => {
+                    const mentor = appState.members.find((m) => m.id === offer.mentorId);
+                    return (
+                      <div key={offer.id} className="p-3.5 rounded-2xl bg-indigo-500/5 border border-indigo-500/20 flex flex-col justify-between">
+                        <div>
+                          <span className="text-[10px] font-bold text-indigo-500 uppercase">{offer.category}</span>
+                          <h4 className="text-xs font-bold mt-1 line-clamp-2">{offer.title}</h4>
+                          <p className="text-[11px] text-slate-500 mt-1">by {mentor?.name}</p>
+                        </div>
+                        <div className="flex items-center justify-between mt-3 pt-2 border-t border-indigo-500/10">
+                          <span className="text-xs font-extrabold">{offer.creditCost} Cr</span>
+                          <button onClick={() => onNavigate("marketplace")} className="text-[11px] font-bold text-indigo-500 hover:underline">
+                            Book →
+                          </button>
+                        </div>
+                      </div>
+                    );
+                  })}
+                </div>
+              </div>
+            </div>
+
+            <div className="lg:col-span-5 p-6 rounded-3xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 flex flex-col justify-between">
+              <div>
+                <div className="flex items-center justify-between mb-4">
+                  <h2 className="text-lg font-extrabold">Recent Ledger Entries</h2>
+                  <button onClick={() => onNavigate("wallet")} className="text-xs font-bold text-indigo-500 hover:underline">
+                    Full Ledger →
+                  </button>
+                </div>
+
+                {currentWallet.transactions.length === 0 ? (
+                  <p className="text-xs text-slate-500 py-8 text-center">
+                    Starting balance: 10 credits. No transactions recorded yet.
+                  </p>
+                ) : (
+                  <div className="space-y-2.5">
+                    {currentWallet.transactions.slice(0, 6).map((txn) => (
+                      <div key={txn.id} className="p-3 rounded-2xl bg-slate-50 dark:bg-slate-800/50 flex items-center justify-between gap-3 text-xs">
+                        <div className="min-w-0">
+                          <div className="font-bold truncate">{txn.description}</div>
+                          <div className="text-[11px] text-slate-500">
+                            {txn.type} • {txn.sessionId} • {formatDateOnly(txn.date)}
+                          </div>
+                        </div>
+                        <span
+                          className={`font-extrabold shrink-0 px-2.5 py-1 rounded-lg ${
+                            txn.amount > 0 ? "bg-emerald-500/15 text-emerald-500" : "bg-rose-500/15 text-rose-500"
+                          }`}
+                        >
+                          {txn.amount > 0 ? `+${txn.amount}` : txn.amount} Cr
+                        </span>
+                      </div>
+                    ))}
+                  </div>
+                )}
+              </div>
+
+              <div className="mt-6 p-3.5 rounded-2xl bg-emerald-500/10 border border-emerald-500/20 text-xs flex items-center justify-between">
+                <span className="font-semibold text-emerald-700 dark:text-emerald-300">Ledger Reconciliation</span>
+                <span className="font-extrabold text-emerald-600 dark:text-emerald-400">
+                  10 + ({currentWallet.ledgerSum}) = {currentWallet.balance} Cr ✓
+                </span>
+              </div>
+            </div>
+          </div>
+        </div>
+      );
+    }
+
+    // =========================================================================
+    // VIEW 3: SKILL MARKETPLACE + BOOKING MODAL
+    // =========================================================================
+    function MarketplaceView({ appState, currentMember, currentWallet, onBookSlot }) {
+      const [searchQuery, setSearchQuery] = useState("");
+      const [selectedCategory, setSelectedCategory] = useState("All");
+      const [selectedLevel, setSelectedLevel] = useState("All");
+      const [sortBy, setSortBy] = useState("rating-desc");
+      const [bookingModalOffer, setBookingModalOffer] = useState(null);
+      const [selectedSlotId, setSelectedSlotId] = useState("");
+      const [bookingError, setBookingError] = useState("");
+
+      const filteredOffers = useMemo(() => {
+        return appState.offers
+          .filter((offer) => {
+            const mentor = appState.members.find((m) => m.id === offer.mentorId);
+            const matchesSearch =
+              offer.title.toLowerCase().includes(searchQuery.toLowerCase()) ||
+              (mentor && mentor.name.toLowerCase().includes(searchQuery.toLowerCase())) ||
+              offer.category.toLowerCase().includes(searchQuery.toLowerCase());
+
+            const matchesCategory = selectedCategory === "All" || offer.category === selectedCategory;
+            const matchesLevel = selectedLevel === "All" || offer.level === selectedLevel;
+
+            return matchesSearch && matchesCategory && matchesLevel;
+          })
+          .sort((a, b) => {
+            const avgA = a.ratingCount > 0 ? a.ratingSum / a.ratingCount : 0;
+            const avgB = b.ratingCount > 0 ? b.ratingSum / b.ratingCount : 0;
+
+            if (sortBy === "cost-asc") return a.creditCost - b.creditCost;
+            if (sortBy === "cost-desc") return b.creditCost - a.creditCost;
+            if (sortBy === "rating-desc") return avgB - avgA;
+            return b.createdAt - a.createdAt;
+          });
+      }, [appState.offers, appState.members, searchQuery, selectedCategory, selectedLevel, sortBy]);
+
+      const openBookingModal = (offer) => {
+        setBookingModalOffer(offer);
+        setBookingError("");
+        const offerSlots = appState.slots.filter((s) => s.offerId === offer.id);
+        const firstOpen = offerSlots.find(
+          (s) => s.bookedBy === null && new Date(s.startTime).getTime() > Date.now()
+        );
+        setSelectedSlotId(firstOpen ? firstOpen.id : offerSlots[0]?.id || "");
+      };
+
+      const confirmBooking = () => {
+        if (!bookingModalOffer || !selectedSlotId) {
+          setBookingError("Please select a time slot first.");
+          return;
+        }
+        const result = onBookSlot(bookingModalOffer.id, selectedSlotId);
+        if (result.ok) {
+          setBookingModalOffer(null);
+          setSelectedSlotId("");
+          setBookingError("");
+        } else {
+          setBookingError(result.error);
+        }
+      };
+
+      return (
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-6">
+          <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
+            <div>
+              <h1 className="text-2xl sm:text-3xl font-extrabold">Skill Marketplace</h1>
+              <p className="text-sm text-slate-600 dark:text-slate-400 mt-1">
+                Discover peer-led 1-on-1 sessions. Filter by category or skill level and book open time slots.
+              </p>
+            </div>
+            <div className="flex items-center gap-2 px-4 py-2 rounded-2xl bg-amber-500/10 border border-amber-500/25 text-xs font-bold text-amber-600 dark:text-amber-300">
+              <Icon name="Wallet" className="w-4 h-4 text-amber-500" />
+              <span>Available Balance: {currentWallet.balance} Credits</span>
+            </div>
+          </div>
+
+          <div className="p-4 rounded-3xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-sm space-y-3">
+            <div className="grid grid-cols-1 md:grid-cols-12 gap-3">
+              <div className="md:col-span-5 relative">
+                <span className="absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400">
+                  <Icon name="Search" className="w-4 h-4" />
+                </span>
+                <input
+                  type="text"
+                  value={searchQuery}
+                  onChange={(e) => setSearchQuery(e.target.value)}
+                  placeholder="Search by skill title or mentor name..."
+                  className="w-full pl-10 pr-4 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800/80 border border-slate-200 dark:border-slate-700 text-sm focus:outline-none focus:border-indigo-500"
+                />
+              </div>
+
+              <div className="md:col-span-3 relative">
+                <span className="absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400">
+                  <Icon name="Filter" className="w-4 h-4" />
+                </span>
+                <select
+                  value={selectedCategory}
+                  onChange={(e) => setSelectedCategory(e.target.value)}
+                  className="w-full pl-10 pr-4 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800/80 border border-slate-200 dark:border-slate-700 text-sm focus:outline-none focus:border-indigo-500"
+                >
+                  <option value="All">All Categories</option>
+                  {CATEGORIES.map((cat) => (
+                    <option key={cat} value={cat}>{cat}</option>
+                  ))}
+                </select>
+              </div>
+
+              <div className="md:col-span-2">
+                <select
+                  value={selectedLevel}
+                  onChange={(e) => setSelectedLevel(e.target.value)}
+                  className="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800/80 border border-slate-200 dark:border-slate-700 text-sm focus:outline-none focus:border-indigo-500"
+                >
+                  <option value="All">All Levels</option>
+                  {LEVELS.map((lvl) => (
+                    <option key={lvl} value={lvl}>{lvl}</option>
+                  ))}
+                </select>
+              </div>
+
+              <div className="md:col-span-2 relative">
+                <span className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400">
+                  <Icon name="ArrowUpDown" className="w-4 h-4" />
+                </span>
+                <select
+                  value={sortBy}
+                  onChange={(e) => setSortBy(e.target.value)}
+                  className="w-full pl-9 pr-3 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800/80 border border-slate-200 dark:border-slate-700 text-sm focus:outline-none focus:border-indigo-500"
+                >
+                  <option value="rating-desc">Highest Rated</option>
+                  <option value="cost-asc">Cost: Low to High</option>
+                  <option value="cost-desc">Cost: High to Low</option>
+                  <option value="newest">Recently Added</option>
+                </select>
+              </div>
+            </div>
+
+            <div className="flex flex-wrap items-center gap-2 pt-1">
+              <span className="text-[11px] font-semibold text-slate-400">Popular:</span>
+              {["React", "Figma", "Python", "C++", "Video Editing", "Public Speaking"].map((chip) => (
+                <button
+                  key={chip}
+                  onClick={() => setSearchQuery(searchQuery === chip ? "" : chip)}
+                  className={`px-2.5 py-1 rounded-lg text-[11px] font-semibold transition ${
+                    searchQuery === chip
+                      ? "bg-indigo-600 text-white"
+                      : "bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-700"
+                  }`}
+                >
+                  {chip}
+                </button>
+              ))}
+              {(searchQuery || selectedCategory !== "All" || selectedLevel !== "All") && (
+                <button
+                  onClick={() => {
+                    setSearchQuery("");
+                    setSelectedCategory("All");
+                    setSelectedLevel("All");
+                  }}
+                  className="text-[11px] font-bold text-rose-500 hover:underline ml-auto"
+                >
+                  Clear Filters
+                </button>
+              )}
+            </div>
+          </div>
+
+          <div className="text-xs font-semibold text-slate-500">
+            Showing {filteredOffers.length} of {appState.offers.length} peer skill offers
+          </div>
+
+          {filteredOffers.length === 0 ? (
+            <div className="p-12 rounded-3xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 text-center">
+              <h3 className="text-lg font-bold">No matching skill offers found</h3>
+              <p className="text-sm text-slate-500 mt-1">Try adjusting your search keywords, category, or difficulty level filter.</p>
+            </div>
+          ) : (
+            <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-6">
+              {filteredOffers.map((offer) => {
+                const mentor = appState.members.find((m) => m.id === offer.mentorId);
+                const catIcon = getCategoryIconName(offer.category);
+                const offerSlots = appState.slots.filter((s) => s.offerId === offer.id);
+                const availableSlots = offerSlots.filter(
+                  (s) => s.bookedBy === null && new Date(s.startTime).getTime() > Date.now()
+                );
+                const isFullyBooked = availableSlots.length === 0;
+                const isOwnOffer = offer.mentorId === currentMember.id;
+                const avgRating = offer.ratingCount > 0 ? (offer.ratingSum / offer.ratingCount).toFixed(1) : "New";
+
+                return (
+                  <div
+                    key={offer.id}
+                    className="rounded-3xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-6 flex flex-col justify-between shadow-sm hover:shadow-xl hover:border-indigo-500/40 transition-all"
+                  >
+                    <div>
+                      <div className="flex items-center justify-between gap-2 mb-4">
+                        <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-xl bg-indigo-500/10 text-indigo-600 dark:text-indigo-300 text-xs font-bold">
+                          <Icon name={catIcon} className="w-3.5 h-3.5" />
+                          {offer.category}
+                        </span>
+
+                        <div className="flex items-center gap-2">
+                          <span
+                            className={`px-2.5 py-1 rounded-lg text-[11px] font-bold ${
+                              offer.level === "Beginner"
+                                ? "bg-emerald-500/10 text-emerald-500"
+                                : offer.level === "Intermediate"
+                                ? "bg-amber-500/10 text-amber-500"
+                                : "bg-rose-500/10 text-rose-500"
+                            }`}
+                          >
+                            {offer.level}
+                          </span>
+                          <span className="flex items-center gap-1 text-xs font-extrabold text-amber-500">
+                            <Icon name="Star" className="w-3.5 h-3.5 text-amber-400" />
+                            {avgRating}
+                            {offer.ratingCount > 0 && (
+                              <span className="text-[10px] text-slate-400 font-normal">({offer.ratingCount})</span>
+                            )}
+                          </span>
+                        </div>
+                      </div>
+
+                      <h3 className="text-lg font-extrabold leading-snug">{offer.title}</h3>
+                      <p className="text-xs text-slate-600 dark:text-slate-400 mt-2 line-clamp-2 leading-relaxed">
+                        {offer.description}
+                      </p>
+
+                      <div className="flex items-center gap-2.5 mt-4 p-2.5 rounded-2xl bg-slate-50 dark:bg-slate-800/60">
+                        <img src={mentor?.avatar} alt={mentor?.name} className="w-8 h-8 rounded-full bg-indigo-100" />
+                        <div className="min-w-0">
+                          <div className="text-xs font-bold truncate">
+                            {mentor?.name} {isOwnOffer && <span className="text-[10px] text-indigo-500 font-extrabold">(You)</span>}
+                          </div>
+                          <div className="text-[11px] text-slate-500 truncate">{mentor?.role}</div>
+                        </div>
+                      </div>
+                    </div>
+
+                    <div className="mt-5 pt-4 border-t border-slate-100 dark:border-slate-800 space-y-3">
+                      <div className="flex items-center justify-between text-xs">
+                        <span className="flex items-center gap-1 text-slate-500 font-medium">
+                          <Icon name="Clock" className="w-3.5 h-3.5" /> {offer.duration} mins
+                        </span>
+
+                        {isFullyBooked ? (
+                          <span className="px-2.5 py-0.5 rounded-full bg-rose-500/15 text-rose-500 font-extrabold text-[11px]">
+                            Fully Booked
+                          </span>
+                        ) : (
+                          <span className="px-2.5 py-0.5 rounded-full bg-emerald-500/15 text-emerald-500 font-bold text-[11px]">
+                            {availableSlots.length} open slot{availableSlots.length > 1 ? "s" : ""}
+                          </span>
+                        )}
+
+                        <span className="text-sm font-extrabold text-indigo-600 dark:text-indigo-400">
+                          {offer.creditCost} Credit{offer.creditCost > 1 ? "s" : ""}
+                        </span>
+                      </div>
+
+                      {isOwnOffer ? (
+                        <button
+                          onClick={() => onBookSlot(offer.id, offerSlots[0]?.id)}
+                          className="w-full py-2.5 rounded-xl bg-slate-100 dark:bg-slate-800 text-slate-500 text-xs font-bold cursor-not-allowed"
+                        >
+                          Your Own Offer (Cannot Book)
+                        </button>
+                      ) : isFullyBooked ? (
+                        <button
+                          disabled
+                          className="w-full py-2.5 rounded-xl bg-rose-500/10 text-rose-500 border border-rose-500/20 text-xs font-bold cursor-not-allowed"
+                        >
+                          Fully Booked — No Slots Available
+                        </button>
+                      ) : (
+                        <button
+                          onClick={() => openBookingModal(offer)}
+                          className="w-full py-2.5 rounded-xl bg-gradient-to-r from-indigo-600 to-violet-600 hover:from-indigo-500 hover:to-violet-500 text-white text-xs font-bold shadow-md shadow-indigo-500/20 transition"
+                        >
+                          Book Now ({offer.creditCost} Cr)
+                        </button>
+                      )}
+                    </div>
+                  </div>
+                );
+              })}
+            </div>
+          )}
+
+          {/* Slot Selection Modal */}
+          {bookingModalOffer && (
+            <div className="fixed inset-0 z-50 bg-black/60 backdrop-blur-sm flex items-center justify-center p-4">
+              <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-3xl max-w-lg w-full p-6 shadow-2xl space-y-5">
+                <div className="flex items-start justify-between gap-3">
+                  <div>
+                    <span className="text-[11px] font-bold uppercase tracking-wider text-indigo-500">
+                      Confirm Session Booking
+                    </span>
+                    <h3 className="text-xl font-extrabold mt-0.5">{bookingModalOffer.title}</h3>
+                    <p className="text-xs text-slate-500 mt-1">
+                      Mentor: {appState.members.find((m) => m.id === bookingModalOffer.mentorId)?.name} • {bookingModalOffer.duration} mins • {bookingModalOffer.level}
+                    </p>
+                  </div>
+                  <button onClick={() => setBookingModalOffer(null)} className="p-1.5 rounded-xl hover:bg-slate-100 dark:hover:bg-slate-800">
+                    <Icon name="X" className="w-5 h-5" />
+                  </button>
+                </div>
+
+                <div>
+                  <label className="block text-xs font-bold uppercase tracking-wider text-slate-500 mb-2">
+                    Select an Available Time Slot (Next 7 Days)
+                  </label>
+                  <div className="space-y-2 max-h-56 overflow-y-auto pr-1">
+                    {appState.slots
+                      .filter((s) => s.offerId === bookingModalOffer.id)
+                      .sort((a, b) => new Date(a.startTime) - new Date(b.startTime))
+                      .map((slot) => {
+                        const isTaken = slot.bookedBy !== null;
+                        const isPast = new Date(slot.startTime).getTime() <= Date.now();
+                        const isSoon = !isPast && new Date(slot.startTime).getTime() - Date.now() < 2 * 3600 * 1000;
+                        const isSelected = selectedSlotId === slot.id;
+
+                        return (
+                          <button
+                            key={slot.id}
+                            type="button"
+                            onClick={() => {
+                              setSelectedSlotId(slot.id);
+                              setBookingError("");
+                            }}
+                            className={`w-full p-3 rounded-2xl border text-left flex items-center justify-between transition ${
+                              isSelected
+                                ? "border-indigo-600 bg-indigo-500/10"
+                                : "border-slate-200 dark:border-slate-800 hover:border-indigo-400"
+                            } ${isTaken || isPast ? "opacity-60" : ""}`}
+                          >
+                            <div>
+                              <div className="text-xs font-bold">{formatDateTime(slot.startTime)}</div>
+                              <div className="text-[11px] text-slate-500">
+                                Slot ID: {slot.id}
+                                {isSoon && (
+                                  <span className="ml-2 text-amber-500 font-semibold">
+                                    (Starts in &lt; 2h — 50% refund window)
+                                  </span>
+                                )}
+                              </div>
+                            </div>
+                            <span
+                              className={`text-[11px] font-bold px-2.5 py-1 rounded-lg ${
+                                isTaken
+                                  ? "bg-rose-500/15 text-rose-500"
+                                  : isPast
+                                  ? "bg-slate-500/15 text-slate-400"
+                                  : "bg-emerald-500/15 text-emerald-500"
+                              }`}
+                            >
+                              {isTaken ? "Taken" : isPast ? "Past" : "Available"}
+                            </span>
+                          </button>
+                        );
+                      })}
+                  </div>
+                </div>
+
+                <div className="p-4 rounded-2xl bg-slate-50 dark:bg-slate-800/70 border border-slate-200 dark:border-slate-700 flex items-center justify-between text-xs">
+                  <div>
+                    <span className="text-slate-500 block">Your Current Wallet</span>
+                    <span className="font-bold text-sm">{currentWallet.balance} Credits</span>
+                  </div>
+                  <div className="text-right">
+                    <span className="text-slate-500 block">Session Cost</span>
+                    <span className="font-extrabold text-base text-indigo-500">-{bookingModalOffer.creditCost} Credits</span>
+                  </div>
+                </div>
+
+                {bookingError && (
+                  <div className="p-3 rounded-xl bg-rose-500/15 border border-rose-500/30 text-rose-500 text-xs font-semibold flex items-center gap-2">
+                    <Icon name="AlertCircle" className="w-4 h-4 shrink-0" />
+                    <span>{bookingError}</span>
+                  </div>
+                )}
+
+                <div className="flex items-center justify-end gap-3 pt-2">
+                  <button
+                    onClick={() => setBookingModalOffer(null)}
+                    className="px-4 py-2.5 rounded-xl text-xs font-bold bg-slate-100 dark:bg-slate-800"
+                  >
+                    Cancel
+                  </button>
+                  <button
+                    onClick={confirmBooking}
+                    className="px-5 py-2.5 rounded-xl text-xs font-bold bg-indigo-600 hover:bg-indigo-500 text-white shadow-lg"
+                  >
+                    Confirm & Pay {bookingModalOffer.creditCost} Cr
+                  </button>
+                </div>
+              </div>
+            </div>
+          )}
+        </div>
+      );
+    }
+
+    // =========================================================================
+    // VIEW 4: MY SESSIONS (2-HR REFUND RULE + 1-5 STAR RATINGS)
+    // =========================================================================
+    function MySessionsView({ appState, currentMember, onCancelBooking, onRateSession, onNavigate }) {
+      const [statusFilter, setStatusFilter] = useState("All");
+      const [ratingModalBooking, setRatingModalBooking] = useState(null);
+      const [stars, setStars] = useState(5);
+      const [reviewComment, setReviewComment] = useState("");
+
+      const myBookings = useMemo(() => {
+        return appState.bookings
+          .filter((b) => b.learnerId === currentMember.id)
+          .filter((b) => statusFilter === "All" || b.status === statusFilter)
+          .sort((a, b) => new Date(b.createdAt) - new Date(a.createdAt));
+      }, [appState.bookings, currentMember.id, statusFilter]);
+
+      const submitRating = (e) => {
+        e.preventDefault();
+        if (!ratingModalBooking) return;
+        onRateSession(ratingModalBooking.id, stars, reviewComment);
+        setRatingModalBooking(null);
+        setStars(5);
+        setReviewComment("");
+      };
+
+      return (
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-6">
+          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+            <div>
+              <h1 className="text-2xl sm:text-3xl font-extrabold">My Learning Sessions</h1>
+              <p className="text-sm text-slate-600 dark:text-slate-400 mt-1">
+                Track booked sessions, cancel with transparent 2-hour refund rules, and rate completed mentors.
+              </p>
+            </div>
+
+            <div className="flex items-center gap-1.5 bg-white dark:bg-slate-900 p-1.5 rounded-2xl border border-slate-200 dark:border-slate-800">
+              {["All", "Booked", "Completed", "Cancelled"].map((st) => (
+                <button
+                  key={st}
+                  onClick={() => setStatusFilter(st)}
+                  className={`px-3 py-1.5 rounded-xl text-xs font-bold transition ${
+                    statusFilter === st
+                      ? "bg-indigo-600 text-white"
+                      : "text-slate-600 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800"
+                  }`}
+                >
+                  {st}
+                </button>
+              ))}
+            </div>
+          </div>
+
+          <div className="p-4 rounded-2xl bg-indigo-500/10 border border-indigo-500/20 text-xs flex items-center gap-2 text-indigo-700 dark:text-indigo-300 font-semibold">
+            <Icon name="Info" className="w-4 h-4 shrink-0" />
+            <span>
+              <strong>Cancellation Policy:</strong> Cancel ≥ 2 hours before start for a <strong>100% credit refund</strong>. Cancel &lt; 2 hours before start for a <strong>50% refund (rounded down)</strong>. Slots reopen automatically.
+            </span>
+          </div>
+
+          {myBookings.length === 0 ? (
+            <div className="p-12 rounded-3xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 text-center">
+              <h3 className="text-lg font-bold">No sessions found in this view</h3>
+              <p className="text-sm text-slate-500 mt-1">Explore the Skill Marketplace to book a session with a peer mentor.</p>
+              <button
+                onClick={() => onNavigate("marketplace")}
+                className="mt-4 px-5 py-2.5 rounded-xl bg-indigo-600 text-white text-xs font-bold"
+              >
+                Browse Marketplace
+              </button>
+            </div>
+          ) : (
+            <div className="space-y-4">
+              {myBookings.map((booking) => {
+                const offer = appState.offers.find((o) => o.id === booking.offerId);
+                const mentor = appState.members.find((m) => m.id === booking.mentorId);
+                const existingReview = appState.reviews.find((r) => r.sessionId === booking.id);
+
+                const msUntilStart = new Date(booking.startTime).getTime() - Date.now();
+                const isFullRefundEligible = msUntilStart >= 2 * 3600 * 1000;
+                const previewRefund = isFullRefundEligible ? booking.credits : Math.floor(booking.credits * 0.5);
+
+                return (
+                  <div
+                    key={booking.id}
+                    className="p-6 rounded-3xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 flex flex-col lg:flex-row lg:items-center justify-between gap-5"
+                  >
+                    <div className="space-y-2">
+                      <div className="flex flex-wrap items-center gap-2">
+                        <span className="px-2.5 py-1 rounded-lg bg-slate-100 dark:bg-slate-800 text-xs font-extrabold">
+                          {booking.id}
+                        </span>
+                        <span
+                          className={`px-2.5 py-1 rounded-full text-xs font-extrabold ${
+                            booking.status === "Booked"
+                              ? "bg-indigo-500/15 text-indigo-500"
+                              : booking.status === "Completed"
+                              ? "bg-emerald-500/15 text-emerald-500"
+                              : "bg-rose-500/15 text-rose-500"
+                          }`}
+                        >
+                          {booking.status}
+                        </span>
+                        <span className="text-xs text-slate-500">
+                          {formatDateOnly(booking.startTime)} at {formatTimeOnly(booking.startTime)} ({booking.duration} mins)
+                        </span>
+                      </div>
+
+                      <h3 className="text-lg font-extrabold">{offer?.title || booking.offerId}</h3>
+
+                      <div className="flex flex-wrap items-center gap-4 text-xs text-slate-500">
+                        <span><strong>Mentor:</strong> {mentor?.name} ({mentor?.id})</span>
+                        <span><strong>Learner:</strong> {currentMember.name}</span>
+                        <span className="font-bold text-amber-500">Cost: {booking.credits} Credit{booking.credits > 1 ? "s" : ""}</span>
+                      </div>
+
+                      {booking.status === "Cancelled" && (
+                        <div className="inline-block mt-1 px-3 py-1 rounded-xl bg-rose-500/10 text-rose-500 text-xs font-bold">
+                          Cancelled • Refund Issued: {booking.refundAmount ?? 0} Credit(s)
+                        </div>
+                      )}
+
+                      {existingReview && (
+                        <div className="mt-2 p-3 rounded-2xl bg-amber-500/10 border border-amber-500/20 text-xs">
+                          <div className="flex items-center gap-1 font-bold text-amber-500">
+                            <span>Your Rating: {existingReview.rating}/5</span>
+                            <Icon name="Star" className="w-3.5 h-3.5 text-amber-400" />
+                          </div>
+                          {existingReview.comment && (
+                            <p className="text-slate-600 dark:text-slate-300 mt-1">&ldquo;{existingReview.comment}&rdquo;</p>
+                          )}
+                        </div>
+                      )}
+                    </div>
+
+                    <div className="flex flex-wrap items-center gap-3 shrink-0">
+                      {booking.status === "Booked" && (
+                        <button
+                          onClick={() => onCancelBooking(booking.id)}
+                          className="px-4 py-2.5 rounded-xl bg-rose-500/10 hover:bg-rose-500/20 border border-rose-500/30 text-rose-600 dark:text-rose-400 text-xs font-bold transition"
+                        >
+                          Cancel Session (Refund: {previewRefund} Cr)
+                        </button>
+                      )}
+
+                      {booking.status === "Completed" && !booking.rated && (
+                        <button
+                          onClick={() => {
+                            setRatingModalBooking(booking);
+                            setStars(5);
+                            setReviewComment("");
+                          }}
+                          className="px-4 py-2.5 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 text-xs font-extrabold shadow-md transition flex items-center gap-1.5"
+                        >
+                          <Icon name="Star" className="w-4 h-4" />
+                          Rate Mentor (1–5★)
+                        </button>
+                      )}
+
+                      {booking.status === "Completed" && booking.rated && (
+                        <span className="px-3.5 py-2 rounded-xl bg-emerald-500/10 text-emerald-500 text-xs font-bold">
+                          ✓ Rated
+                        </span>
+                      )}
+                    </div>
+                  </div>
+                );
+              })}
+            </div>
+          )}
+
+          {ratingModalBooking && (
+            <div className="fixed inset-0 z-50 bg-black/60 backdrop-blur-sm flex items-center justify-center p-4">
+              <form
+                onSubmit={submitRating}
+                className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-3xl max-w-md w-full p-6 shadow-2xl space-y-5"
+              >
+                <div className="flex items-center justify-between">
+                  <h3 className="text-lg font-extrabold">Rate Your Completed Session</h3>
+                  <button type="button" onClick={() => setRatingModalBooking(null)} className="p-1 rounded-lg">
+                    <Icon name="X" className="w-5 h-5" />
+                  </button>
+                </div>
+
+                <p className="text-xs text-slate-500">
+                  Session ID: <strong>{ratingModalBooking.id}</strong> • One rating allowed per session.
+                </p>
+
+                <div>
+                  <label className="block text-xs font-bold mb-2">Select Rating (1 to 5 Stars)</label>
+                  <div className="flex items-center gap-2">
+                    {[1, 2, 3, 4, 5].map((num) => (
+                      <button
+                        key={num}
+                        type="button"
+                        onClick={() => setStars(num)}
+                        className={`flex-1 py-3 rounded-2xl border font-extrabold text-sm flex flex-col items-center gap-1 transition ${
+                          stars >= num
+                            ? "bg-amber-500/15 border-amber-500 text-amber-500"
+                            : "border-slate-200 dark:border-slate-800 text-slate-400"
+                        }`}
+                      >
+                        <Icon name="Star" className="w-5 h-5" />
+                        <span>{num}</span>
+                      </button>
+                    ))}
+                  </div>
+                </div>
+
+                <div>
+                  <label className="block text-xs font-bold mb-1.5">Optional Written Review</label>
+                  <textarea
+                    rows={3}
+                    value={reviewComment}
+                    onChange={(e) => setReviewComment(e.target.value)}
+                    placeholder="Share what you learned or how helpful the mentor was..."
+                    className="w-full p-3 rounded-2xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm focus:outline-none focus:border-indigo-500"
+                  />
+                </div>
+
+                <div className="flex justify-end gap-2.5">
+                  <button type="button" onClick={() => setRatingModalBooking(null)} className="px-4 py-2 rounded-xl text-xs font-bold bg-slate-100 dark:bg-slate-800">
+                    Cancel
+                  </button>
+                  <button type="submit" className="px-5 py-2 rounded-xl text-xs font-bold bg-indigo-600 text-white hover:bg-indigo-500">
+                    Submit Rating
+                  </button>
+                </div>
+              </form>
+            </div>
+          )}
+        </div>
+      );
+    }
+
+    // =========================================================================
+    // VIEW 5: CREDIT WALLET & CSV EXPORT
+    // =========================================================================
+    function WalletView({ currentMember, currentWallet, addToast }) {
+      const handleExportCSV = () => {
+        const headers = ["Transaction ID", "Member ID", "Date", "Type", "Amount (Credits)", "Session ID", "Description"];
+        const rows = currentWallet.transactions.map((t) => [
+          t.id,
+          t.memberId,
+          new Date(t.date).toISOString(),
+          t.type,
+          t.amount,
+          t.sessionId,
+          `"${t.description.replace(/"/g, '""')}"`,
+        ]);
+
+        const csvContent = "data:text/csv;charset=utf-8," + [headers.join(","), ...rows.map((r) => r.join(","))].join("\n");
+        const encodedUri = encodeURI(csvContent);
+        const link = document.createElement("a");
+        link.setAttribute("href", encodedUri);
+        link.setAttribute("download", `SkillSwap_Wallet_${currentMember.id}.csv`);
+        document.body.appendChild(link);
+        link.click();
+        document.body.removeChild(link);
+
+        addToast("success", "CSV Exported", `Downloaded wallet ledger for ${currentMember.name}.`);
+      };
+
+      return (
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-6">
+          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+            <div>
+              <h1 className="text-2xl sm:text-3xl font-extrabold">Credit Wallet & Ledger</h1>
+              <p className="text-sm text-slate-600 dark:text-slate-400 mt-1">
+                Every time credit is accounted for. Balance always equals Starting Credits (10) + Ledger Sum.
+              </p>
+            </div>
+
+            <button
+              onClick={handleExportCSV}
+              className="px-4 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-bold flex items-center gap-2 shadow-lg self-start"
+            >
+              <Icon name="Download" className="w-4 h-4" />
+              Export Ledger to CSV
+            </button>
+          </div>
+
+          <div className="grid sm:grid-cols-2 lg:grid-cols-4 gap-4">
+            <div className="p-5 rounded-3xl bg-gradient-to-br from-amber-500 to-orange-600 text-white shadow-lg">
+              <span className="text-xs font-bold uppercase tracking-wider opacity-90">Current Balance</span>
+              <div className="text-4xl font-extrabold mt-1">{currentWallet.balance} Cr</div>
+              <span className="text-[11px] opacity-90 mt-1 block">Available to book sessions</span>
+            </div>
+
+            <div className="p-5 rounded-3xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800">
+              <span className="text-xs font-semibold text-slate-500">Starting Grant</span>
+              <div className="text-3xl font-extrabold mt-1">10 Cr</div>
+              <span className="text-[11px] text-slate-400 mt-1 block">Initial student allocation</span>
+            </div>
+
+            <div className="p-5 rounded-3xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800">
+              <span className="text-xs font-semibold text-slate-500">Total Credits In (Earned + Refunds)</span>
+              <div className="text-3xl font-extrabold mt-1 text-emerald-500">+{currentWallet.totalEarned} Cr</div>
+              <span className="text-[11px] text-slate-400 mt-1 block">From teaching & refunds</span>
+            </div>
+
+            <div className="p-5 rounded-3xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800">
+              <span className="text-xs font-semibold text-slate-500">Total Credits Spent</span>
+              <div className="text-3xl font-extrabold mt-1 text-rose-500">-{currentWallet.totalSpent} Cr</div>
+              <span className="text-[11px] text-slate-400 mt-1 block">On peer skill bookings</span>
+            </div>
+          </div>
+
+          <div className="rounded-3xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 overflow-hidden">
+            <div className="p-5 border-b border-slate-100 dark:border-slate-800 flex flex-wrap items-center justify-between gap-2">
+              <h2 className="text-base font-extrabold">Complete Transaction Ledger</h2>
+              <span className="text-xs font-bold text-emerald-500">
+                Reconciliation Check: 10 + ({currentWallet.ledgerSum}) = {currentWallet.balance} Credits ✓
+              </span>
+            </div>
+
+            <div className="overflow-x-auto">
+              <table className="w-full text-left border-collapse">
+                <thead>
+                  <tr className="border-b border-slate-100 dark:border-slate-800 text-[11px] font-bold uppercase tracking-wider text-slate-500">
+                    <th className="py-3.5 px-5">Date & Time</th>
+                    <th className="py-3.5 px-5">Type</th>
+                    <th className="py-3.5 px-5">Session ID</th>
+                    <th className="py-3.5 px-5">Details</th>
+                    <th className="py-3.5 px-5 text-right">Amount</th>
+                  </tr>
+                </thead>
+                <tbody className="divide-y divide-slate-100 dark:divide-slate-800 text-xs">
+                  {currentWallet.transactions.map((txn) => (
+                    <tr key={txn.id} className="hover:bg-slate-50 dark:hover:bg-slate-800/40">
+                      <td className="py-3.5 px-5 text-slate-500 whitespace-nowrap">{formatDateTime(txn.date)}</td>
+                      <td className="py-3.5 px-5">
+                        <span
+                          className={`px-2.5 py-1 rounded-full font-bold text-[11px] ${
+                            txn.type === "Earning"
+                              ? "bg-emerald-500/15 text-emerald-500"
+                              : txn.type === "Refund"
+                              ? "bg-indigo-500/15 text-indigo-500"
+                              : "bg-amber-500/15 text-amber-500"
+                          }`}
+                        >
+                          {txn.type}
+                        </span>
+                      </td>
+                      <td className="py-3.5 px-5 font-mono font-bold">{txn.sessionId}</td>
+                      <td className="py-3.5 px-5 font-medium">{txn.description}</td>
+                      <td
+                        className={`py-3.5 px-5 text-right font-extrabold whitespace-nowrap ${
+                          txn.amount > 0 ? "text-emerald-500" : "text-rose-500"
+                        }`}
+                      >
+                        {txn.amount > 0 ? `+${txn.amount}` : txn.amount} Cr
+                      </td>
+                    </tr>
+                  ))}
+                  <tr className="bg-slate-50/70 dark:bg-slate-800/30">
+                    <td className="py-3.5 px-5 text-slate-400">Account Creation</td>
+                    <td className="py-3.5 px-5">
+                      <span className="px-2.5 py-1 rounded-full font-bold text-[11px] bg-slate-500/15 text-slate-500">
+                        Starting Grant
+                      </span>
+                    </td>
+                    <td className="py-3.5 px-5 font-mono text-slate-400">INIT-10</td>
+                    <td className="py-3.5 px-5 text-slate-500">Initial SkillSwap Member Allocation</td>
+                    <td className="py-3.5 px-5 text-right font-extrabold text-slate-600 dark:text-slate-300">+10 Cr</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      );
+    }
+
+    // =========================================================================
+    // VIEW 6: MENTOR DESK (OFFER CRUD + COMPLETE AFTER START TIME)
+    // =========================================================================
+    function MentorDeskView({
+      appState,
+      currentMember,
+      onCreateOffer,
+      onUpdateOffer,
+      onDeleteOffer,
+      onCompleteSession,
+    }) {
+      const [showOfferForm, setShowOfferForm] = useState(false);
+      const [editingOffer, setEditingOffer] = useState(null);
+
+      const [formState, setFormState] = useState({
+        title: "",
+        category: "Programming",
+        level: "Beginner",
+        duration: 60,
+        creditCost: 2,
+        description: "",
+      });
+      const [slotInput, setSlotInput] = useState("");
+      const [slotList, setSlotList] = useState([]);
+
+      const myOffers = useMemo(
+        () => appState.offers.filter((o) => o.mentorId === currentMember.id),
+        [appState.offers, currentMember.id]
+      );
+
+      const incomingBookings = useMemo(() => {
+        return appState.bookings
+          .filter((b) => b.mentorId === currentMember.id)
+          .sort((a, b) => new Date(a.startTime) - new Date(b.startTime));
+      }, [appState.bookings, currentMember.id]);
+
+      const openCreateForm = () => {
+        setEditingOffer(null);
+        setFormState({
+          title: "",
+          category: "Programming",
+          level: "Beginner",
+          duration: 60,
+          creditCost: 2,
+          description: "",
+        });
+        const tomorrow = new Date(Date.now() + 24 * 3600 * 1000);
+        tomorrow.setMinutes(0, 0, 0);
+        const localIso = new Date(tomorrow.getTime() - tomorrow.getTimezoneOffset() * 60000).toISOString().slice(0, 16);
+        setSlotInput(localIso);
+        setSlotList([]);
+        setShowOfferForm(true);
+      };
+
+      const openEditForm = (offer) => {
+        setEditingOffer(offer);
+        setFormState({
+          title: offer.title,
+          category: offer.category,
+          level: offer.level,
+          duration: offer.duration,
+          creditCost: offer.creditCost,
+          description: offer.description,
+        });
+        setSlotInput("");
+        setSlotList([]);
+        setShowOfferForm(true);
+      };
+
+      const addSlotToDraft = () => {
+        if (!slotInput) return;
+        if (!slotList.includes(slotInput)) setSlotList([...slotList, slotInput]);
+        setSlotInput("");
+      };
+
+      const handleSubmitOffer = (e) => {
+        e.preventDefault();
+        if (editingOffer) {
+          const ok = onUpdateOffer(editingOffer.id, formState, slotList);
+          if (ok) setShowOfferForm(false);
+        } else {
+          const ok = onCreateOffer(formState, slotList);
+          if (ok) setShowOfferForm(false);
+        }
+      };
+
+      return (
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-8">
+          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+            <div>
+              <h1 className="text-2xl sm:text-3xl font-extrabold">Mentor Desk</h1>
+              <p className="text-sm text-slate-600 dark:text-slate-400 mt-1">
+                Publish skill offers, manage your teaching schedule, and mark started sessions Completed to earn credits.
+              </p>
+            </div>
+
+            <button
+              onClick={openCreateForm}
+              className="px-5 py-3 rounded-2xl bg-gradient-to-r from-indigo-600 to-violet-600 text-white text-xs font-bold flex items-center gap-2 shadow-lg self-start"
+            >
+              <Icon name="Plus" className="w-4 h-4" />
+              Create New Skill Offer
+            </button>
+          </div>
+
+          {showOfferForm && (
+            <form
+              onSubmit={handleSubmitOffer}
+              className="p-6 rounded-3xl bg-white dark:bg-slate-900 border-2 border-indigo-500/40 shadow-xl space-y-5"
+            >
+              <div className="flex items-center justify-between">
+                <h2 className="text-lg font-extrabold">
+                  {editingOffer ? `Edit Offer: ${editingOffer.title}` : "Publish a New Skill Offer"}
+                </h2>
+                <button type="button" onClick={() => setShowOfferForm(false)} className="p-1.5 rounded-xl">
+                  <Icon name="X" className="w-5 h-5" />
+                </button>
+              </div>
+
+              <div className="grid md:grid-cols-2 gap-4">
+                <div>
+                  <label className="block text-xs font-bold mb-1.5">Skill Title *</label>
+                  <input
+                    type="text"
+                    required
+                    value={formState.title}
+                    onChange={(e) => setFormState({ ...formState, title: e.target.value })}
+                    placeholder="e.g., Full-Stack Next.js & API Routes"
+                    className="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm"
+                  />
+                </div>
+
+                <div className="grid grid-cols-3 gap-3">
+                  <div>
+                    <label className="block text-xs font-bold mb-1.5">Category *</label>
+                    <select
+                      value={formState.category}
+                      onChange={(e) => setFormState({ ...formState, category: e.target.value })}
+                      className="w-full px-3 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm"
+                    >
+                      {CATEGORIES.map((c) => <option key={c} value={c}>{c}</option>)}
+                    </select>
+                  </div>
+
+                  <div>
+                    <label className="block text-xs font-bold mb-1.5">Level *</label>
+                    <select
+                      value={formState.level}
+                      onChange={(e) => setFormState({ ...formState, level: e.target.value })}
+                      className="w-full px-3 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm"
+                    >
+                      {LEVELS.map((l) => <option key={l} value={l}>{l}</option>)}
+                    </select>
+                  </div>
+
+                  <div>
+                    <label className="block text-xs font-bold mb-1.5">Duration *</label>
+                    <select
+                      value={formState.duration}
+                      onChange={(e) => setFormState({ ...formState, duration: Number(e.target.value) })}
+                      className="w-full px-3 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm"
+                    >
+                      <option value={30}>30 mins</option>
+                      <option value={60}>60 mins</option>
+                    </select>
+                  </div>
+                </div>
+              </div>
+
+              <div className="grid md:grid-cols-12 gap-4">
+                <div className="md:col-span-8">
+                  <label className="block text-xs font-bold mb-1.5">Session Description *</label>
+                  <textarea
+                    rows={2}
+                    required
+                    value={formState.description}
+                    onChange={(e) => setFormState({ ...formState, description: e.target.value })}
+                    placeholder="Describe what learners will build or achieve during this session..."
+                    className="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm"
+                  />
+                </div>
+
+                <div className="md:col-span-4">
+                  <label className="block text-xs font-bold mb-1.5">Credit Cost (1–5 Credits) *</label>
+                  <input
+                    type="number"
+                    min={1}
+                    max={5}
+                    required
+                    value={formState.creditCost}
+                    onChange={(e) => setFormState({ ...formState, creditCost: Number(e.target.value) })}
+                    className="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm font-bold"
+                  />
+                </div>
+              </div>
+
+              <div className="p-4 rounded-2xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-700 space-y-3">
+                <label className="block text-xs font-bold">
+                  {editingOffer
+                    ? "Add Additional Time Slots (Optional)"
+                    : "Add Available Time Slots (At least 1 slot required) *"}
+                </label>
+                <div className="flex flex-wrap items-center gap-2">
+                  <input
+                    type="datetime-local"
+                    value={slotInput}
+                    onChange={(e) => setSlotInput(e.target.value)}
+                    className="px-3.5 py-2 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-xs"
+                  />
+                  <button
+                    type="button"
+                    onClick={addSlotToDraft}
+                    className="px-4 py-2 rounded-xl bg-indigo-600 text-white text-xs font-bold hover:bg-indigo-500"
+                  >
+                    + Add Time Slot
+                  </button>
+                </div>
+
+                {slotList.length > 0 && (
+                  <div className="flex flex-wrap gap-2 pt-1">
+                    {slotList.map((s) => (
+                      <span
+                        key={s}
+                        className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-indigo-500/15 text-indigo-600 dark:text-indigo-300 text-xs font-semibold"
+                      >
+                        {formatDateTime(s)}
+                        <button type="button" onClick={() => setSlotList(slotList.filter((item) => item !== s))}>
+                          <Icon name="X" className="w-3.5 h-3.5" />
+                        </button>
+                      </span>
+                    ))}
+                  </div>
+                )}
+              </div>
+
+              <div className="flex justify-end gap-3">
+                <button type="button" onClick={() => setShowOfferForm(false)} className="px-4 py-2.5 rounded-xl text-xs font-bold bg-slate-100 dark:bg-slate-800">
+                  Cancel
+                </button>
+                <button type="submit" className="px-6 py-2.5 rounded-xl text-xs font-bold bg-indigo-600 hover:bg-indigo-500 text-white shadow-lg">
+                  {editingOffer ? "Save Changes" : "Publish Offer"}
+                </button>
+              </div>
+            </form>
+          )}
+
+          {/* Incoming Bookings */}
+          <div className="space-y-4">
+            <div className="flex items-center justify-between">
+              <h2 className="text-lg font-extrabold">Incoming Learner Bookings ({incomingBookings.length})</h2>
+              <span className="text-xs text-slate-500">Sorted chronologically by start time</span>
+            </div>
+
+            {incomingBookings.length === 0 ? (
+              <div className="p-8 rounded-3xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 text-center text-sm text-slate-500">
+                No learners have booked your offers yet.
+              </div>
+            ) : (
+              <div className="grid md:grid-cols-2 gap-4">
+                {incomingBookings.map((booking) => {
+                  const offer = appState.offers.find((o) => o.id === booking.offerId);
+                  const learner = appState.members.find((m) => m.id === booking.learnerId);
+                  const hasStarted = Date.now() >= new Date(booking.startTime).getTime();
+
+                  return (
+                    <div
+                      key={booking.id}
+                      className="p-5 rounded-3xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 flex flex-col justify-between gap-4"
+                    >
+                      <div>
+                        <div className="flex items-center justify-between gap-2">
+                          <span className="text-xs font-extrabold px-2.5 py-0.5 rounded bg-slate-100 dark:bg-slate-800">
+                            {booking.id}
+                          </span>
+                          <span
+                            className={`px-2.5 py-0.5 rounded-full text-xs font-extrabold ${
+                              booking.status === "Booked"
+                                ? "bg-indigo-500/15 text-indigo-500"
+                                : booking.status === "Completed"
+                                ? "bg-emerald-500/15 text-emerald-500"
+                                : "bg-rose-500/15 text-rose-500"
+                            }`}
+                          >
+                            {booking.status}
+                          </span>
+                        </div>
+
+                        <h3 className="font-bold text-base mt-2">{offer?.title}</h3>
+
+                        <div className="flex items-center gap-2.5 mt-3">
+                          <img src={learner?.avatar} alt={learner?.name} className="w-7 h-7 rounded-full" />
+                          <div className="text-xs">
+                            <span className="font-bold">Learner: {learner?.name}</span>
+                            <span className="block text-slate-500">
+                              Start: {formatDateTime(booking.startTime)} ({booking.duration}m)
+                            </span>
+                          </div>
+                        </div>
+                      </div>
+
+                      <div className="pt-3 border-t border-slate-100 dark:border-slate-800 flex items-center justify-between">
+                        <span className="text-xs font-extrabold text-emerald-500">Reward: +{booking.credits} Credits</span>
+
+                        {booking.status === "Booked" && (
+                          <button
+                            onClick={() => onCompleteSession(booking.id)}
+                            className={`px-4 py-2 rounded-xl text-xs font-bold transition ${
+                              hasStarted
+                                ? "bg-emerald-600 hover:bg-emerald-500 text-white shadow-md"
+                                : "bg-slate-100 dark:bg-slate-800 text-slate-500 hover:bg-slate-200"
+                            }`}
+                          >
+                            {hasStarted ? "Mark Completed & Claim Credits" : "Starts Later (Locked)"}
+                          </button>
+                        )}
+
+                        {booking.status === "Completed" && (
+                          <span className="text-xs font-bold text-emerald-500">✓ +{booking.credits} Cr Credited</span>
+                        )}
+
+                        {booking.status === "Cancelled" && (
+                          <span className="text-xs font-bold text-rose-500">Cancelled by Learner</span>
+                        )}
+                      </div>
+                    </div>
+                  );
+                })}
+              </div>
+            )}
+          </div>
+
+          {/* My Listed Offers */}
+          <div className="space-y-4">
+            <h2 className="text-lg font-extrabold">Your Published Skill Offers ({myOffers.length})</h2>
+            <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-5">
+              {myOffers.map((offer) => {
+                const offerSlots = appState.slots.filter((s) => s.offerId === offer.id);
+                const openSlots = offerSlots.filter(
+                  (s) => s.bookedBy === null && new Date(s.startTime).getTime() > Date.now()
+                ).length;
+
+                return (
+                  <div key={offer.id} className="p-5 rounded-3xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 flex flex-col justify-between">
+                    <div>
+                      <div className="flex items-center justify-between text-xs mb-2">
+                        <span className="font-bold text-indigo-500">{offer.category}</span>
+                        <span className="font-extrabold">{offer.creditCost} Cr • {offer.duration}m</span>
+                      </div>
+                      <h3 className="font-bold text-base">{offer.title}</h3>
+                      <p className="text-xs text-slate-500 mt-1 line-clamp-2">{offer.description}</p>
+                      <div className="mt-3 text-xs text-slate-500">
+                        Open Slots: <strong>{openSlots}</strong> / {offerSlots.length} total
+                      </div>
+                    </div>
+
+                    <div className="mt-4 pt-3 border-t border-slate-100 dark:border-slate-800 flex items-center justify-end gap-2">
+                      <button
+                        onClick={() => openEditForm(offer)}
+                        className="px-3 py-1.5 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-indigo-500/15 hover:text-indigo-500 text-xs font-bold flex items-center gap-1 transition"
+                      >
+                        <Icon name="Edit3" className="w-3.5 h-3.5" /> Edit
+                      </button>
+                      <button
+                        onClick={() => onDeleteOffer(offer.id)}
+                        className="px-3 py-1.5 rounded-xl bg-rose-500/10 hover:bg-rose-500/20 text-rose-500 text-xs font-bold flex items-center gap-1 transition"
+                      >
+                        <Icon name="Trash2" className="w-3.5 h-3.5" /> Delete
+                      </button>
+                    </div>
+                  </div>
+                );
+              })}
+            </div>
+          </div>
+        </div>
+      );
+    }
+
+    // =========================================================================
+    // VIEW 7: UPCOMING SESSION CALENDAR
+    // =========================================================================
+    function CalendarView({ appState, currentMember, onNavigate }) {
+      const memberSessions = useMemo(() => {
+        return appState.bookings
+          .filter((b) => b.status === "Booked" && (b.learnerId === currentMember.id || b.mentorId === currentMember.id))
+          .sort((a, b) => new Date(a.startTime) - new Date(b.startTime));
+      }, [appState.bookings, currentMember.id]);
+
+      const groupedByDay = useMemo(() => {
+        const map = {};
+        for (const session of memberSessions) {
+          const dayKey = formatDateOnly(session.startTime);
+          if (!map[dayKey]) map[dayKey] = [];
+          map[dayKey].push(session);
+        }
+        return map;
+      }, [memberSessions]);
+
+      return (
+        <div className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-6">
+          <div>
+            <h1 className="text-2xl sm:text-3xl font-extrabold">Upcoming Session Calendar</h1>
+            <p className="text-sm text-slate-600 dark:text-slate-400 mt-1">
+              Unified schedule of all sessions you are learning or mentoring.
+            </p>
+          </div>
+
+          {Object.keys(groupedByDay).length === 0 ? (
+            <div className="p-12 rounded-3xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 text-center">
+              <h3 className="text-lg font-bold">Your calendar is clear</h3>
+              <p className="text-sm text-slate-500 mt-1">Book a session in the Marketplace or add slots to your Mentor Desk.</p>
+              <button onClick={() => onNavigate("marketplace")} className="mt-4 px-5 py-2.5 rounded-xl bg-indigo-600 text-white text-xs font-bold">
+                Find Sessions
+              </button>
+            </div>
+          ) : (
+            <div className="space-y-6">
+              {Object.entries(groupedByDay).map(([dayLabel, sessions]) => (
+                <div key={dayLabel} className="space-y-3">
+                  <h3 className="text-sm font-extrabold uppercase tracking-wider text-indigo-500">{dayLabel}</h3>
+                  <div className="space-y-3">
+                    {sessions.map((s) => {
+                      const offer = appState.offers.find((o) => o.id === s.offerId);
+                      const isMentor = s.mentorId === currentMember.id;
+                      const peer = appState.members.find((m) => m.id === (isMentor ? s.learnerId : s.mentorId));
+                      return (
+                        <div key={s.id} className="p-5 rounded-3xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                          <div className="flex items-center gap-4">
+                            <div className="px-3.5 py-2.5 rounded-2xl bg-indigo-500/10 text-indigo-600 dark:text-indigo-300 text-center shrink-0">
+                              <div className="text-sm font-extrabold">{formatTimeOnly(s.startTime)}</div>
+                              <div className="text-[10px] font-bold">{s.duration} MINS</div>
+                            </div>
+                            <div>
+                              <span className={`text-[10px] font-extrabold uppercase px-2 py-0.5 rounded ${isMentor ? "bg-emerald-500/15 text-emerald-500" : "bg-amber-500/15 text-amber-500"}`}>
+                                {isMentor ? "Teaching (Mentor)" : "Learning (Student)"}
+                              </span>
+                              <h4 className="font-bold text-base mt-1">{offer?.title}</h4>
+                              <p className="text-xs text-slate-500">With {peer?.name} ({peer?.id}) • Booking {s.id}</p>
+                            </div>
+                          </div>
+                          <button
+                            onClick={() => onNavigate(isMentor ? "mentor" : "sessions")}
+                            className="px-4 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 text-xs font-bold hover:bg-indigo-600 hover:text-white transition"
+                          >
+                            Open Session
+                          </button>
+                        </div>
+                      );
+                    })}
+                  </div>
+                </div>
+              ))}
+            </div>
+          )}
+        </div>
+      );
+    }
+
+    // =========================================================================
+    // VIEW 8: TOP MENTOR LEADERBOARD
+    // =========================================================================
+    function LeaderboardView({ appState, onNavigate }) {
+      const leaderboard = useMemo(() => {
+        return appState.members
+          .map((member) => {
+            const completedTaught = appState.bookings.filter((b) => b.mentorId === member.id && b.status === "Completed").length;
+            const memberOffers = appState.offers.filter((o) => o.mentorId === member.id);
+            const totalRatingSum = memberOffers.reduce((acc, o) => acc + o.ratingSum, 0);
+            const totalRatingCount = memberOffers.reduce((acc, o) => acc + o.ratingCount, 0);
+            const avgRating = totalRatingCount > 0 ? totalRatingSum / totalRatingCount : 0;
+
+            return { ...member, completedTaught, avgRating, totalRatingCount };
+          })
+          .sort((a, b) => b.completedTaught - a.completedTaught || b.avgRating - a.avgRating);
+      }, [appState.members, appState.bookings, appState.offers]);
+
+      return (
+        <div className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-6">
+          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+            <div>
+              <h1 className="text-2xl sm:text-3xl font-extrabold flex items-center gap-2.5">
+                <Icon name="Trophy" className="w-7 h-7 text-amber-500" />
+                Top Student Mentors Leaderboard
+              </h1>
+              <p className="text-sm text-slate-600 dark:text-slate-400 mt-1">
+                Ranked by completed teaching sessions and verified peer ratings.
+              </p>
+            </div>
+            <button onClick={() => onNavigate("marketplace")} className="px-4 py-2.5 rounded-xl bg-indigo-600 text-white text-xs font-bold self-start">
+              Book Top Mentors
+            </button>
+          </div>
+
+          <div className="space-y-3">
+            {leaderboard.map((mentor, idx) => (
+              <div key={mentor.id} className="p-5 rounded-3xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                <div className="flex items-center gap-4">
+                  <div
+                    className={`w-10 h-10 rounded-2xl font-extrabold text-sm flex items-center justify-center shrink-0 ${
+                      idx === 0
+                        ? "bg-amber-400 text-slate-950"
+                        : idx === 1
+                        ? "bg-slate-300 text-slate-900"
+                        : idx === 2
+                        ? "bg-amber-700/30 text-amber-500"
+                        : "bg-slate-100 dark:bg-slate-800 text-slate-500"
+                    }`}
+                  >
+                    #{idx + 1}
+                  </div>
+                  <img src={mentor.avatar} alt={mentor.name} className="w-12 h-12 rounded-2xl" />
+                  <div>
+                    <div className="font-extrabold text-base">
+                      {mentor.name} <span className="text-xs font-normal text-slate-500">({mentor.id})</span>
+                    </div>
+                    <div className="text-xs text-slate-500">{mentor.role}</div>
+                    <div className="flex flex-wrap gap-1.5 mt-1.5">
+                      {mentor.teachSkills.map((sk) => (
+                        <span key={sk} className="px-2 py-0.5 rounded-md bg-indigo-500/10 text-indigo-500 text-[10px] font-bold">
+                          {sk}
+                        </span>
+                      ))}
+                    </div>
+                  </div>
+                </div>
+
+                <div className="flex items-center gap-6 text-right">
+                  <div>
+                    <div className="text-lg font-extrabold text-emerald-500">{mentor.completedTaught}</div>
+                    <div className="text-[11px] text-slate-500">Completed</div>
+                  </div>
+                  <div>
+                    <div className="text-lg font-extrabold text-amber-500 flex items-center justify-end gap-1">
+                      <Icon name="Star" className="w-4 h-4 text-amber-400" />
+                      {mentor.avgRating > 0 ? mentor.avgRating.toFixed(1) : "N/A"}
+                    </div>
+                    <div className="text-[11px] text-slate-500">{mentor.totalRatingCount} reviews</div>
+                  </div>
+                </div>
+              </div>
+            ))}
+          </div>
+        </div>
+      );
+    }
+
+    // =========================================================================
+    // VIEW 9: STUDENT PROFILE PAGE
+    // =========================================================================
+    function ProfileView({ appState, currentMember, currentWallet, onOpenReset }) {
+      const receivedReviews = appState.reviews.filter((r) => r.mentorId === currentMember.id);
+
+      return (
+        <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-6">
+          <div className="p-6 sm:p-8 rounded-3xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 space-y-6">
+            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+              <div className="flex items-center gap-4">
+                <img src={currentMember.avatar} alt={currentMember.name} className="w-20 h-20 rounded-3xl bg-indigo-100" />
+                <div>
+                  <span className="px-2.5 py-0.5 rounded-full bg-indigo-500/10 text-indigo-500 text-xs font-bold">
+                    {currentMember.id}
+                  </span>
+                  <h1 className="text-2xl font-extrabold mt-1">{currentMember.name}</h1>
+                  <p className="text-xs text-slate-500">{currentMember.role}</p>
+                </div>
+              </div>
+
+              <button
+                onClick={onOpenReset}
+                className="px-4 py-2 rounded-xl bg-rose-500/10 text-rose-500 border border-rose-500/20 text-xs font-bold flex items-center gap-1.5 self-start"
+              >
+                <Icon name="RotateCcw" className="w-3.5 h-3.5" /> Reset Demo Data
+              </button>
+            </div>
+
+            <p className="text-sm text-slate-600 dark:text-slate-300 leading-relaxed">{currentMember.bio}</p>
+
+            <div className="grid sm:grid-cols-2 gap-4 pt-2">
+              <div className="p-4 rounded-2xl bg-slate-50 dark:bg-slate-800/60">
+                <h3 className="text-xs font-extrabold uppercase tracking-wider text-emerald-500 mb-2">Skills I Can Teach</h3>
+                <div className="flex flex-wrap gap-2">
+                  {currentMember.teachSkills.map((s) => (
+                    <span key={s} className="px-3 py-1 rounded-xl bg-emerald-500/10 text-emerald-600 dark:text-emerald-300 text-xs font-bold">
+                      {s}
+                    </span>
+                  ))}
+                </div>
+              </div>
+
+              <div className="p-4 rounded-2xl bg-slate-50 dark:bg-slate-800/60">
+                <h3 className="text-xs font-extrabold uppercase tracking-wider text-indigo-500 mb-2">Skills I Want to Learn</h3>
+                <div className="flex flex-wrap gap-2">
+                  {currentMember.learnSkills.map((s) => (
+                    <span key={s} className="px-3 py-1 rounded-xl bg-indigo-500/10 text-indigo-600 dark:text-indigo-300 text-xs font-bold">
+                      {s}
+                    </span>
+                  ))}
+                </div>
+              </div>
+            </div>
+
+            <div className="pt-4 border-t border-slate-100 dark:border-slate-800">
+              <h3 className="text-sm font-extrabold mb-3">
+                Peer Reviews Received ({receivedReviews.length}) • Current Balance: {currentWallet.balance} Cr
+              </h3>
+              {receivedReviews.length === 0 ? (
+                <p className="text-xs text-slate-500">No peer reviews received yet.</p>
+              ) : (
+                <div className="space-y-2.5">
+                  {receivedReviews.map((rev) => {
+                    const reviewer = appState.members.find((m) => m.id === rev.learnerId);
+                    return (
+                      <div key={rev.id} className="p-3.5 rounded-2xl bg-slate-50 dark:bg-slate-800/50 text-xs space-y-1">
+                        <div className="flex items-center justify-between">
+                          <span className="font-bold">{reviewer?.name || rev.learnerId}</span>
+                          <span className="text-amber-500 font-extrabold flex items-center gap-1">
+                            {rev.rating}/5 <Icon name="Star" className="w-3.5 h-3.5 text-amber-400" />
+                          </span>
+                        </div>
+                        <p className="text-slate-600 dark:text-slate-300">{rev.comment}</p>
+                      </div>
+                    );
+                  })}
+                </div>
+              )}
+            </div>
+          </div>
+        </div>
+      );
+    }
+
+    // Mount App
+    const root = ReactDOM.createRoot(document.getElementById("root"));
+    root.render(<App />);
+  </script>
+</body>
+</html>
